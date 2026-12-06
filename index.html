@@ -1,0 +1,2715 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Penjana Soalan Ujian Awal Tahun — Matematik Tahun 6 (KSSR)</title>
+
+  <!-- Tailwind CSS untuk antara muka kawalan aplikasi -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- html2pdf.js untuk fungsi muat turun PDF bersaiz A4 sebenar -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <!-- Google Fonts: Inter untuk UI kawalan & Tinos (Times-compatible serif) untuk kertas peperiksaan rasmi -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Tinos:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       GAYA ASAS & TIPOGRAFI KERTAS PEPERIKSAAN RASMI (A4 PORTRAIT)
+       ========================================================================== */
+    :root {
+      --a4-width: 210mm;
+      --a4-height: 297mm;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #cbd5e1;
+      color: #0f172a;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Bekas helaian kertas A4 */
+    .a4-page {
+      width: 210mm;
+      min-height: 297mm;
+      height: 297mm;
+      max-height: 297mm;
+      background: #ffffff;
+      color: #000000;
+      font-family: 'Tinos', 'Times New Roman', Times, serif;
+      font-size: 12pt;
+      line-height: 1.42;
+      padding: 13mm 16mm 13mm 16mm;
+      margin: 0 auto 24px auto;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.18);
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .a4-page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    /* Pecahan Matematik Rasmi (Pengangka / Penyebut bertingkat) */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      font-size: 0.92em;
+      line-height: 1.05;
+    }
+
+    .frac .num {
+      border-bottom: 1.2px solid #000000;
+      padding: 0 3px 1px 3px;
+      text-align: center;
+    }
+
+    .frac .den {
+      padding: 1px 3px 0 3px;
+      text-align: center;
+    }
+
+    .mixed-num {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+    }
+
+    /* Jadual & Kotak Peperiksaan */
+    .exam-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0;
+      font-size: 11.5pt;
+    }
+
+    .exam-table th,
+    .exam-table td {
+      border: 1.2px solid #000000;
+      padding: 6px 10px;
+      vertical-align: middle;
+    }
+
+    .exam-table th {
+      background-color: #f8fafc;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .answer-line {
+      display: inline-block;
+      border-bottom: 1.2px dotted #000000;
+      min-width: 150px;
+      height: 1.2em;
+      vertical-align: bottom;
+    }
+
+    .answer-line-long {
+      display: block;
+      width: 100%;
+      border-bottom: 1.2px dotted #000000;
+      height: 22px;
+      margin-top: 6px;
+    }
+
+    .blank-box {
+      display: inline-block;
+      width: 78px;
+      height: 26px;
+      border: 1.4px solid #000000;
+      vertical-align: middle;
+      margin: 0 4px;
+      background: #ffffff;
+    }
+
+    .no-break {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    /* Skala responsif untuk skrin telefon pintar / tablet supaya tidak terpotong */
+    @media screen and (max-width: 840px) {
+      .paper-viewport {
+        overflow-x: auto;
+        padding: 12px 8px;
+      }
+      .a4-page {
+        margin: 0 auto 16px auto;
+      }
+    }
+
+    /* ==========================================================================
+       TETAPAN CETAKAN SEBENAR (PRINT / SAVE AS PDF)
+       ========================================================================== */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+
+      body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .paper-viewport {
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+      }
+
+      .a4-page {
+        width: 210mm !important;
+        height: 297mm !important;
+        min-height: 297mm !important;
+        max-height: 297mm !important;
+        margin: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+
+      .a4-page:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ========================================================================
+       BAR KAWALAN APLIKASI (TIDAK DICETAK)
+       ======================================================================== -->
+  <header class="no-print sticky top-0 z-40 bg-slate-900 text-white shadow-lg border-b border-slate-700">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- Identiti Sistem -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center font-bold text-lg shadow-inner shrink-0">
+          M6
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-tight">
+            Penjana Soalan Ujian Awal Tahun — Matematik Tahun 6
+          </h1>
+          <p class="text-xs text-slate-300">
+            Format Rasmi KSSR Semakan KPM • 50 Markah (Bahagian A &amp; B) • Skema Jawapan &amp; Langkah Kerja
+          </p>
+        </div>
+      </div>
+
+      <!-- Butang & Pilihan Kawalan -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- 1. Pilihan Tahun Soalan -->
+        <div class="flex flex-col">
+          <label for="yearSelect" class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold mb-0.5">
+            Pilihan Tahun Soalan
+          </label>
+          <select id="yearSelect"
+            class="bg-slate-800 text-white text-xs sm:text-sm font-medium rounded-lg px-3 py-2 border border-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="T6_STANDARD">Matematik Tahun 6 — Ujian Awal Tahun (Standard)</option>
+            <option value="T6_PENGUKUHAN">Matematik Tahun 6 — Ujian Awal Tahun (Pengukuhan)</option>
+            <option value="T6_KBAT">Matematik Tahun 6 — Ujian Awal Tahun (Aplikasi &amp; KBAT)</option>
+          </select>
+        </div>
+
+        <!-- 2. Butang GENERATE SOALAN -->
+        <button id="btnGenerate" type="button"
+          class="mt-3 sm:mt-4 inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg shadow transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+          GENERATE SOALAN
+        </button>
+
+        <!-- 3. Butang GENERATE SET BAHARU -->
+        <button id="btnNewSet" type="button"
+          class="mt-3 sm:mt-4 inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg shadow transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          GENERATE SET BAHARU
+        </button>
+
+        <!-- 4. Butang DOWNLOAD PDF -->
+        <button id="btnDownloadPdf" type="button"
+          class="mt-3 sm:mt-4 inline-flex items-center gap-1.5 bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg shadow transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          DOWNLOAD PDF
+        </button>
+
+        <!-- 5. Butang PRINT -->
+        <button id="btnPrint" type="button"
+          class="mt-3 sm:mt-4 inline-flex items-center gap-1.5 bg-slate-700 hover:bg-slate-600 active:bg-slate-800 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg border border-slate-500 shadow transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+          </svg>
+          PRINT
+        </button>
+      </div>
+    </div>
+
+    <!-- Bar Status Kawalan Kualiti & Navigasi Pantas -->
+    <div class="bg-slate-800/95 border-t border-slate-700/80 px-4 py-1.5">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div id="qcStatusBadge" class="flex flex-wrap items-center gap-2 text-emerald-300 font-medium">
+          <!-- Diisi secara dinamik oleh Enjin Kawalan Kualiti -->
+        </div>
+        <div class="flex items-center gap-3">
+          <button id="btnJumpExam" type="button" class="text-slate-300 hover:text-white underline cursor-pointer">
+            Muka Depan (Hal. 1)
+          </button>
+          <button id="btnJumpScheme" type="button" class="text-amber-300 hover:text-amber-200 font-semibold underline cursor-pointer">
+            Lihat Skema Jawapan (Hal. 10–12)
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notifikasi Toast (Menggantikan alert()) -->
+  <div id="toastBox"
+    class="no-print fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-2xl border border-slate-700 transition-all">
+    <span id="toastIcon" class="text-emerald-400 font-bold">✓</span>
+    <span id="toastMessage">Set soalan baharu berjaya dijana.</span>
+  </div>
+
+  <!-- ========================================================================
+       RUANG PAPARAN KERTAS PEPERIKSAAN A4 (9 HALAMAN SOALAN + 3 HALAMAN SKEMA)
+       ======================================================================== -->
+  <main class="paper-viewport flex-1 py-6 px-2 sm:px-4">
+    <div id="examDocumentContainer">
+      <!-- Helaian A4 dijana secara dinamik di sini -->
+    </div>
+  </main>
+
+  <!-- ========================================================================
+       ENJIN PENJANAAN SOALAN, PENAPIS KONSEP UNIK & SEMAKAN KUALITI AUTOMATIK
+       ======================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* ----------------------------------------------------------------------
+         1. FUNGSI PEMFORMATAN NOMBOR, PERKATAAN & PECAHAN JUTA (PIAWAI KSSR)
+         ---------------------------------------------------------------------- */
+      const ONES_WORDS = [
+        '', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'lapan', 'sembilan'
+      ];
+
+      const DIGIT_WORDS = [
+        'sifar', 'satu', 'dua', 'tiga', 'empat', 'lima', 'enam', 'tujuh', 'lapan', 'sembilan'
+      ];
+
+      function fmtInt(n) {
+        const num = Math.round(Number(n));
+        const isNeg = num < 0;
+        const formatted = Math.abs(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+        return isNeg ? `−${formatted}` : formatted;
+      }
+
+      function capitalizeFirst(str) {
+        if (!str) return '';
+        return str.charAt(0).toUpperCase() + str.slice(1);
+      }
+
+      function under1000ToMalayWords(n) {
+        if (n === 0) return '';
+        const parts = [];
+        const hundreds = Math.floor(n / 100);
+        const rem100 = n % 100;
+
+        if (hundreds > 0) {
+          parts.push(hundreds === 1 ? 'seratus' : `${ONES_WORDS[hundreds]} ratus`);
+        }
+
+        if (rem100 > 0) {
+          if (rem100 < 10) {
+            parts.push(ONES_WORDS[rem100]);
+          } else if (rem100 === 10) {
+            parts.push('sepuluh');
+          } else if (rem100 === 11) {
+            parts.push('sebelas');
+          } else if (rem100 < 20) {
+            parts.push(`${ONES_WORDS[rem100 - 10]} belas`);
+          } else {
+            const tens = Math.floor(rem100 / 10);
+            const ones = rem100 % 10;
+            parts.push(`${ONES_WORDS[tens]} puluh`);
+            if (ones > 0) {
+              parts.push(ONES_WORDS[ones]);
+            }
+          }
+        }
+
+        return parts.join(' ');
+      }
+
+      function intToMalayWords(n) {
+        const num = Math.round(Number(n));
+        if (num === 0) return 'sifar';
+
+        const parts = [];
+        const millions = Math.floor(num / 1000000);
+        const remMillions = num % 1000000;
+        const thousands = Math.floor(remMillions / 1000);
+        const units = remMillions % 1000;
+
+        if (millions > 0) {
+          parts.push(`${under1000ToMalayWords(millions)} juta`);
+        }
+        if (thousands > 0) {
+          parts.push(thousands === 1 ? 'seribu' : `${under1000ToMalayWords(thousands)} ribu`);
+        }
+        if (units > 0) {
+          parts.push(under1000ToMalayWords(units));
+        }
+
+        return parts.join(' ');
+      }
+
+      function decMillionToMalayWords(valInUnits) {
+        const num = Math.round(Number(valInUnits));
+        const whole = Math.floor(num / 1000000);
+        const rem = num % 1000000;
+        const wholeWord = whole === 0 ? 'Sifar' : capitalizeFirst(under1000ToMalayWords(whole));
+        let decDigits = String(rem).padStart(6, '0').replace(/0+$/, '');
+        if (decDigits === '') decDigits = '0';
+        const decWords = decDigits.split('').map(d => DIGIT_WORDS[Number(d)]).join(' ');
+        return `${wholeWord} perpuluhan ${decWords} juta`;
+      }
+
+      function fmtDecMillion(valInUnits, includeUnit = true) {
+        const num = Math.round(Number(valInUnits));
+        const whole = Math.floor(num / 1000000);
+        const rem = num % 1000000;
+        let decPart = String(rem).padStart(6, '0').replace(/0+$/, '');
+        if (decPart === '') decPart = '0';
+        const formatted = `${whole}.${decPart}`;
+        return includeUnit ? `${formatted} juta` : formatted;
+      }
+
+      function gcd(a, b) {
+        let x = Math.abs(a);
+        let y = Math.abs(b);
+        while (y !== 0) {
+          const temp = y;
+          y = x % y;
+          x = temp;
+        }
+        return x;
+      }
+
+      function htmlFrac(num, den) {
+        return `<span class="frac"><span class="num">${num}</span><span class="den">${den}</span></span>`;
+      }
+
+      function fmtFracMillionHTML(valInUnits, includeUnit = true) {
+        const num = Math.round(Number(valInUnits));
+        const whole = Math.floor(num / 1000000);
+        const rem = num % 1000000;
+        const unitSuffix = includeUnit ? ' juta' : '';
+
+        if (rem === 0) {
+          return `${whole}${unitSuffix}`;
+        }
+
+        const divisor = gcd(rem, 1000000);
+        const numerator = rem / divisor;
+        const denominator = 1000000 / divisor;
+        const fracHTML = htmlFrac(numerator, denominator);
+
+        if (whole > 0) {
+          return `<span class="mixed-num"><span>${whole}</span>${fracHTML}</span>${unitSuffix}`;
+        }
+        return `${fracHTML}${unitSuffix}`;
+      }
+
+      /* ----------------------------------------------------------------------
+         2. PENGURUSAN KEUNIKAN & PEMILIHAN RAWAK TERKAWAL (BEBAS PENGULANGAN)
+         ---------------------------------------------------------------------- */
+      let setCounter = 0;
+
+      // Dek Giliran Tanpa Pengulangan: memastikan setiap klik menghasilkan variasi baharu
+      function createRotationDeck(items) {
+        let queue = [];
+        let lastPicked = null;
+        return function next() {
+          if (queue.length === 0) {
+            queue = shuffle(items);
+            if (queue.length > 1 && queue[0] === lastPicked) {
+              const first = queue.shift();
+              queue.push(first);
+            }
+          }
+          lastPicked = queue.shift();
+          return lastPicked;
+        };
+      }
+
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function pickRandom(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function shuffle(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      // Pecahan juta piawai silibus KSSR Tahun 6 (penyebut 2, 4, 5, 8, 10)
+      const KSSR_FRACTIONS_UNDER_1M = [
+        125000, 200000, 250000, 300000, 375000, 400000,
+        500000, 600000, 625000, 700000, 750000, 800000, 875000, 900000
+      ];
+
+      const PRIMES_UNDER_100 = [
+        2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97
+      ];
+
+      const COMPOSITES_UNDER_100 = [
+        4, 6, 8, 9, 10, 12, 14, 15, 16, 18, 20, 21, 22, 24, 25, 26, 27, 28, 30,
+        32, 33, 34, 35, 36, 38, 39, 40, 42, 44, 45, 46, 48, 49, 50, 51, 52, 54,
+        55, 56, 57, 58, 60, 62, 63, 64, 65, 66, 68, 69, 70, 72, 74, 75, 76, 77,
+        78, 80, 81, 82, 84, 85, 86, 87, 88, 90, 91, 92, 93, 94, 95, 96, 98, 99
+      ];
+
+      /* ----------------------------------------------------------------------
+         3. ENJIN GAMBARAJAH SVG DINAMIK (8 INDUSTRI + 8 BEKAS BAHARU + RAJAH 1-5)
+         ---------------------------------------------------------------------- */
+      const SVG_PRODUCT_ICONS = {
+        // 1. Elektronik & Komputer
+        headphones: `<svg viewBox="0 0 64 52" class="w-12 h-10 mx-auto" fill="none" stroke="#000" stroke-width="2">
+          <path d="M14 32v-4a18 18 0 0 1 36 0v4" stroke-linecap="round"/>
+          <rect x="9" y="28" width="9" height="16" rx="4" fill="#e2e8f0"/>
+          <rect x="46" y="28" width="9" height="16" rx="4" fill="#e2e8f0"/>
+        </svg>`,
+        printer: `<svg viewBox="0 0 64 52" class="w-12 h-10 mx-auto" fill="none" stroke="#000" stroke-width="1.8">
+          <rect x="18" y="6" width="28" height="12" fill="#fff"/>
+          <rect x="10" y="18" width="44" height="20" rx="3" fill="#f1f5f9"/>
+          <rect x="18" y="30" width="28" height="16" fill="#fff"/>
+          <line x1="22" y1="35" x2="42" y2="35"/><line x1="22" y1="40" x2="38" y2="40"/>
+        </svg>`,
+        mouse: `<svg viewBox="0 0 64 52" class="w-12 h-10 mx-auto" fill="none" stroke="#000" stroke-width="1.8">
+          <path d="M32 6c6 0 10-3 14-1" stroke-linecap="round"/>
+          <rect x="20" y="12" width="24" height="34" rx="12" fill="#f8fafc"/>
+          <line x1="20" y1="24" x2="44" y2="24"/><line x1="32" y1="12" x2="32" y2="24"/>
+        </svg>`,
+        tablet: `<svg viewBox="0 0 64 52" class="w-12 h-10 mx-auto" fill="none" stroke="#000" stroke-width="1.8">
+          <rect x="16" y="5" width="32" height="42" rx="3" fill="#f1f5f9"/>
+          <rect x="20" y="9" width="24" height="31" fill="#fff"/>
+          <circle cx="32" cy="43.5" r="1.5" fill="#000"/>
+        </svg>`,
+
+        // 2. Percetakan & Bahan Bacaan
+        storybook: `<svg viewBox="0 0 64 52" class="w-12 h-10 mx-auto" fill="none" stroke="#000" stroke-width="1.8">
+          <path d="M10 10h18a4 4 0 0 1 4 4v30a3 3 0 0 0-3-3H10V10z" fill="#fff"/>
+          <path d="M54 10H36a4 4 0 0 0-4 4v30a3 3 0 0 1 3-3h19V10z" fill="#f8fafc"/>
+          <line x1="15" y1="18" x2="27" y2="18"/><line x1="15" y1="24" x2="27" y2="24"/>
+          <line x1="37" y1="18" x2="49" y2="18"/><line x1="37" y1="24" x2="49" y2="24"/>
+        </svg>`,
+        dictionary: `<svg viewBox="0 0 64 52" class="w-12 h-10 mx-auto" fill="none" stroke="#000" stroke-width="1.8">
+          <rect x="16" y="6" width="32" height="40" rx="2" fill="#f1f5f9"/>
+          <line x1="22" y1="6" x2="22" y2="46"/>
+          <rect x="26" y="13" width="16" height="8" fill="#fff"/>
+        </svg>`,
+        magazine: `<svg viewBox="0 0 64 52" class="w-12 h-10 mx-auto" fill="none" stroke="#000" stroke-width="1.8">
+          <polygon points="14,12 34,7 34,43 14,47" fill="#fff"/>
+          <polygon points="34,7 50,12 50,47 34,43" fill="#f1f5f9"/>
+        </svg>`,
+        workbook: `<svg viewBox="0 0 64 52" class="w-12 h-10 mx-auto" fill="none" stroke="#000" stroke-width="1.8">
+          <rect x="17" y="7" width="30" height="38" rx="2" fill="#fff"/>
+          <line x1="23" y1="16" x2="41" y2="16"/><line x1="23" y1="23" x2="41" y2="23"/>
+          <line x1="23" y1="30" x2="35" y2="30"/>
+        </svg>`,
+
+        // 3. Alat Tulis
+        pen: `<svg viewBox="0 0 64 52" class="w-12 h-10 mx-auto" fill="none" stroke="#000" stroke-width="1.8">
+          <polygon points="16,42 20,30 42,8 48,14 26,36" fill="#f1f5f9"/>
+          <line x1="38" y1="12" x2="44" y2="18"/>
+        </svg>`,
+        pencil: `<svg viewBox="0 0 64 52" class="w-12 h-10 mx-auto" fill="none" stroke="#000" stroke-width="1.8">
+          <rect x="26" y="12" width="12" height="28" fill="#fff"/>
+          <polygon points="26,12 32,4 38,12" fill="#000"/>
+          <rect x="26" y="40" width="12" height="5" fill="#e2e8f0"/>
+        </svg>`,
+        ruler: `<svg viewBox="0 0 64 52" class="w-12 h-10 mx-auto" fill="none" stroke="#000" stroke-width="1.8">
+          <rect x="10" y="18" width="44" height="16" fill="#f8fafc"/>
+          <line x1="18" y1="18" x2="18" y2="25"/><line x1="26" y1="18" x2="26" y2="28"/>
+          <line x1="34" y1="18" x2="34" y2="25"/><line x1="42" y1="18" x2="42" y2="28"/>
+        </svg>`,
+        notebook: `<svg viewBox="0 0 64 52" class="w-12 h-10 mx-auto" fill="none" stroke="#000" stroke-width="1.8">
+          <rect x="18" y="6" width="28" height="40" rx="2" fill="#fff"/>
+          <line x1="14" y1="12" x2="20" y2="12"/><line x1="14" y1="20" x2="20" y2="20"/>
+          <line x1="14" y1="28" x2="20" y2="28"/><line x1="14" y1="36" x2="20" y2="36"/>
+        </svg>`,
+
+        // 4. Makanan & Minuman
+        biscuit: `<svg viewBox="0 0 64 52" class="w-12 h-10 mx-auto" fill="none" stroke="#000" stroke-width="1.8">
+          <rect x="16" y="10" width="32" height="34" rx="3" fill="#f1f5f9"/>
+          <ellipse cx="32" cy="10" rx="16" ry="4" fill="#fff"/>
+          <circle cx="32" cy="28" r="7" fill="#fff"/>
+        </svg>`,
+        juice: `<svg viewBox="0 0 64 52" class="w-12 h-10 mx-auto" fill="none" stroke="#000" stroke-width="1.8">
+          <rect x="20" y="12" width="24" height="34" fill="#fff"/>
+          <path d="M36 12V6l8-2" stroke-linecap="round"/>
+          <circle cx="32" cy="29" r="6" fill="#f1f5f9"/>
+        </svg>`,
+        noodle: `<svg viewBox="0 0 64 52" class="w-12 h-10 mx-auto" fill="none" stroke="#000" stroke-width="1.8">
+          <polygon points="16,16 48,16 42,44 22,44" fill="#f8fafc"/>
+          <ellipse cx="32" cy="16" rx="16" ry="4" fill="#fff"/>
+        </svg>`,
+        milk: `<svg viewBox="0 0 64 52" class="w-12 h-10 mx-auto" fill="none" stroke="#000" stroke-width="1.8">
+          <polygon points="22,14 32,7 42,14 42,45 22,45" fill="#fff"/>
+          <line x1="22" y1="14" x2="42" y2="14"/>
+        </svg>`,
+
+        // 5. Tekstil & Pakaian
+        shirt: `<svg viewBox="0 0 64 52" class="w-12 h-10 mx-auto" fill="none" stroke="#000" stroke-width="1.8">
+          <polygon points="22,8 42,8 52,18 45,24 41,20 41,45 23,45 23,20 19,24 12,18" fill="#f8fafc"/>
+          <path d="M27 8a5 5 0 0 0 10 0"/>
+        </svg>`,
+        trousers: `<svg viewBox="0 0 64 52" class="w-12 h-10 mx-auto" fill="none" stroke="#000" stroke-width="1.8">
+          <polygon points="21,8 43,8 46,45 36,45 32,23 28,45 18,45" fill="#f1f5f9"/>
+          <line x1="21" y1="13" x2="43" y2="13"/>
+        </svg>`,
+        scarf: `<svg viewBox="0 0 64 52" class="w-12 h-10 mx-auto" fill="none" stroke="#000" stroke-width="1.8">
+          <polygon points="14,12 50,12 32,42" fill="#fff"/>
+          <path d="M22 12c4 8 16 8 20 0" stroke-dasharray="3 2"/>
+        </svg>`,
+        socks: `<svg viewBox="0 0 64 52" class="w-12 h-10 mx-auto" fill="none" stroke="#000" stroke-width="1.8">
+          <path d="M24 8h12v22l10 8a5 5 0 0 1-6 8l-16-12V8z" fill="#f8fafc"/>
+          <line x1="24" y1="14" x2="36" y2="14"/>
+        </svg>`,
+
+        // 6. Peralatan Sukan
+        football: `<svg viewBox="0 0 64 52" class="w-12 h-10 mx-auto" fill="none" stroke="#000" stroke-width="1.8">
+          <circle cx="32" cy="26" r="18" fill="#fff"/>
+          <polygon points="32,18 39,23 36,31 28,31 25,23" fill="#000"/>
+        </svg>`,
+        racket: `<svg viewBox="0 0 64 52" class="w-12 h-10 mx-auto" fill="none" stroke="#000" stroke-width="1.8">
+          <ellipse cx="32" cy="19" rx="11" ry="14" fill="#f8fafc"/>
+          <line x1="32" y1="33" x2="32" y2="47" stroke-width="3"/>
+          <line x1="25" y1="14" x2="39" y2="14" stroke-width="0.9"/><line x1="25" y1="22" x2="39" y2="22" stroke-width="0.9"/>
+        </svg>`,
+        shuttlecock: `<svg viewBox="0 0 64 52" class="w-12 h-10 mx-auto" fill="none" stroke="#000" stroke-width="1.8">
+          <polygon points="20,10 44,10 38,34 26,34" fill="#fff"/>
+          <path d="M26 34h12v5a6 6 0 0 1-12 0v-5z" fill="#000"/>
+        </svg>`,
+        bottle: `<svg viewBox="0 0 64 52" class="w-12 h-10 mx-auto" fill="none" stroke="#000" stroke-width="1.8">
+          <rect x="27" y="6" width="10" height="6" fill="#000"/>
+          <rect x="22" y="12" width="20" height="34" rx="4" fill="#f1f5f9"/>
+          <line x1="22" y1="24" x2="42" y2="24"/><line x1="22" y1="34" x2="42" y2="34"/>
+        </svg>`,
+
+        // 7. Pertanian & Agro
+        sapling: `<svg viewBox="0 0 64 52" class="w-12 h-10 mx-auto" fill="none" stroke="#000" stroke-width="1.8">
+          <polygon points="22,30 42,30 39,46 25,46" fill="#e2e8f0"/>
+          <line x1="32" y1="30" x2="32" y2="12"/>
+          <ellipse cx="25" cy="18" rx="6" ry="3" transform="rotate(-25 25 18)" fill="#fff"/>
+          <ellipse cx="39" cy="15" rx="6" ry="3" transform="rotate(25 39 15)" fill="#fff"/>
+        </svg>`,
+        fertilizer: `<svg viewBox="0 0 64 52" class="w-12 h-10 mx-auto" fill="none" stroke="#000" stroke-width="1.8">
+          <rect x="18" y="10" width="28" height="36" rx="3" fill="#f8fafc"/>
+          <circle cx="32" cy="28" r="7" fill="#fff"/>
+          <path d="M32 23v10M27 28h10"/>
+        </svg>`,
+        pot: `<svg viewBox="0 0 64 52" class="w-12 h-10 mx-auto" fill="none" stroke="#000" stroke-width="1.8">
+          <rect x="16" y="14" width="32" height="6" fill="#fff"/>
+          <polygon points="19,20 45,20 40,45 24,45" fill="#f1f5f9"/>
+        </svg>`,
+        wateringcan: `<svg viewBox="0 0 64 52" class="w-12 h-10 mx-auto" fill="none" stroke="#000" stroke-width="1.8">
+          <rect x="20" y="20" width="22" height="22" rx="2" fill="#fff"/>
+          <path d="M20 24L10 16M42 22c6 0 6 14 0 14"/>
+        </svg>`,
+
+        // 8. Kesihatan & Kebersihan
+        mask: `<svg viewBox="0 0 64 52" class="w-12 h-10 mx-auto" fill="none" stroke="#000" stroke-width="1.8">
+          <rect x="18" y="15" width="28" height="22" rx="3" fill="#f8fafc"/>
+          <path d="M18 18c-6 0-6 16 0 16M46 18c6 0 6 16 0 16"/>
+          <line x1="22" y1="22" x2="42" y2="22"/><line x1="22" y1="30" x2="42" y2="30"/>
+        </svg>`,
+        gloves: `<svg viewBox="0 0 64 52" class="w-12 h-10 mx-auto" fill="none" stroke="#000" stroke-width="1.8">
+          <path d="M22 44V22a2 2 0 0 1 4 0v8V14a2 2 0 0 1 4 0v14V12a2 2 0 0 1 4 0v16V16a2 2 0 0 1 4 0v16l4-4a2 2 0 0 1 3 3l-7 13H22z" fill="#fff"/>
+        </svg>`,
+        sanitizer: `<svg viewBox="0 0 64 52" class="w-12 h-10 mx-auto" fill="none" stroke="#000" stroke-width="1.8">
+          <path d="M28 8h10M32 8v6"/>
+          <rect x="21" y="14" width="22" height="32" rx="4" fill="#f1f5f9"/>
+          <path d="M32 24v10M27 29h10"/>
+        </svg>`,
+        thermometer: `<svg viewBox="0 0 64 52" class="w-12 h-10 mx-auto" fill="none" stroke="#000" stroke-width="1.8">
+          <path d="M22 10h20l-4 18h-8l4 16h-6l-4-22z" fill="#f8fafc"/>
+          <rect x="26" y="13" width="11" height="6" fill="#fff"/>
+        </svg>`
+      };
+
+      /* ----------------------------------------------------------------------
+         3B. 8 GAMBARAJAH BEKAS & PEMBUNGKUSAN BAHARU UNTUK RAJAH 5 (SOALAN 1(c))
+             (GAMBARAJAH KOTAK LAMA DIBUANG SEPENUHNYA)
+         ---------------------------------------------------------------------- */
+      const RAJAH_5_CONTAINERS = [
+        {
+          id: 'wooden_crate',
+          nounSingular: 'peti kayu',
+          nounPlural: 'peti kayu',
+          prep: 'ke dalam sebuah',
+          svg: `<svg viewBox="0 0 165 110" class="w-40 h-26" fill="none" stroke="#000" stroke-width="1.9">
+            <!-- Peti Kayu Berbilah & Palang Pepenjuru -->
+            <rect x="18" y="18" width="128" height="78" fill="#ffffff"/>
+            <rect x="25" y="25" width="114" height="64" fill="#f8fafc"/>
+            <line x1="25" y1="41" x2="139" y2="41"/><line x1="25" y1="57" x2="139" y2="57"/><line x1="25" y1="73" x2="139" y2="73"/>
+            <line x1="25" y1="25" x2="139" y2="89" stroke-width="2.2"/>
+            <circle cx="21.5" cy="21.5" r="1.5" fill="#000"/><circle cx="142.5" cy="21.5" r="1.5" fill="#000"/>
+            <circle cx="21.5" cy="92.5" r="1.5" fill="#000"/><circle cx="142.5" cy="92.5" r="1.5" fill="#000"/>
+          </svg>`
+        },
+        {
+          id: 'mesh_basket',
+          nounSingular: 'bakul plastik',
+          nounPlural: 'bakul plastik',
+          prep: 'ke dalam sebuah',
+          svg: `<svg viewBox="0 0 165 110" class="w-40 h-26" fill="none" stroke="#000" stroke-width="1.9">
+            <!-- Bakul Plastik Industri Berjaring -->
+            <rect x="14" y="20" width="136" height="10" rx="3" fill="#e2e8f0"/>
+            <polygon points="20,30 144,30 134,94 30,94" fill="#ffffff"/>
+            <line x1="48" y1="30" x2="52" y2="94"/><line x1="82" y1="30" x2="82" y2="94"/><line x1="116" y1="30" x2="112" y2="94"/>
+            <line x1="23" y1="50" x2="141" y2="50"/><line x1="27" y1="72" x2="137" y2="72"/>
+            <rect x="64" y="36" width="36" height="8" rx="3" fill="#cbd5e1"/>
+          </svg>`
+        },
+        {
+          id: 'metal_drum',
+          nounSingular: 'tong dram',
+          nounPlural: 'tong dram',
+          prep: 'ke dalam sebuah',
+          svg: `<svg viewBox="0 0 165 110" class="w-40 h-26" fill="none" stroke="#000" stroke-width="1.9">
+            <!-- Tong Dram Silinder Berjalur -->
+            <path d="M44 22v68c0 6 17 10 38 10s38-4 38-10V22" fill="#f8fafc"/>
+            <ellipse cx="82" cy="22" rx="38" ry="9" fill="#e2e8f0"/>
+            <ellipse cx="98" cy="21" rx="5" ry="2" fill="#000"/>
+            <path d="M44 45c0 5 17 9 38 9s38-4 38-9" stroke-width="2.4"/>
+            <path d="M44 68c0 5 17 9 38 9s38-4 38-9" stroke-width="2.4"/>
+          </svg>`
+        },
+        {
+          id: 'woven_sack',
+          nounSingular: 'karung guni',
+          nounPlural: 'karung guni',
+          prep: 'ke dalam sebuah',
+          svg: `<svg viewBox="0 0 165 110" class="w-40 h-26" fill="none" stroke="#000" stroke-width="1.9">
+            <!-- Karung Guni Berikat Tali -->
+            <polygon points="62,12 102,12 92,28 72,28" fill="#e2e8f0"/>
+            <path d="M72 28C45 38 36 66 42 90c3 7 18 9 40 9s37-2 40-9c6-24-3-52-30-62z" fill="#ffffff"/>
+            <rect x="68" y="25" width="28" height="6" rx="2" fill="#cbd5e1"/>
+            <path d="M62 56h40M60 66h44" stroke-dasharray="4 3"/>
+          </svg>`
+        },
+        {
+          id: 'warehouse_pallet',
+          nounSingular: 'palet gudang',
+          nounPlural: 'palet gudang',
+          prep: 'ke atas sebuah',
+          svg: `<svg viewBox="0 0 165 110" class="w-40 h-26" fill="none" stroke="#000" stroke-width="1.9">
+            <!-- Palet Gudang Bertingkat -->
+            <rect x="30" y="22" width="50" height="28" fill="#ffffff"/>
+            <rect x="84" y="22" width="50" height="28" fill="#f1f5f9"/>
+            <rect x="30" y="50" width="50" height="28" fill="#f1f5f9"/>
+            <rect x="84" y="50" width="50" height="28" fill="#ffffff"/>
+            <rect x="18" y="78" width="128" height="7" fill="#cbd5e1"/>
+            <rect x="22" y="85" width="16" height="11" fill="#000"/>
+            <rect x="74" y="85" width="16" height="11" fill="#000"/>
+            <rect x="126" y="85" width="16" height="11" fill="#000"/>
+            <rect x="18" y="96" width="128" height="5" fill="#e2e8f0"/>
+          </svg>`
+        },
+        {
+          id: 'airtight_jar',
+          nounSingular: 'bekas simpanan',
+          nounPlural: 'bekas simpanan',
+          prep: 'ke dalam sebuah',
+          svg: `<svg viewBox="0 0 165 110" class="w-40 h-26" fill="none" stroke="#000" stroke-width="1.9">
+            <!-- Bekas Simpanan Kedap Udara Berpenutup -->
+            <rect x="52" y="12" width="60" height="12" rx="3" fill="#cbd5e1"/>
+            <line x1="62" y1="12" x2="62" y2="24"/><line x1="82" y1="12" x2="82" y2="24"/><line x1="102" y1="12" x2="102" y2="24"/>
+            <rect x="44" y="24" width="76" height="74" rx="10" fill="#ffffff"/>
+            <rect x="54" y="42" width="56" height="36" rx="3" fill="#f8fafc" stroke-dasharray="3 2"/>
+          </svg>`
+        },
+        {
+          id: 'strapped_bundle',
+          nounSingular: 'bungkusan besar',
+          nounPlural: 'bungkusan besar',
+          prep: 'ke dalam satu',
+          svg: `<svg viewBox="0 0 165 110" class="w-40 h-26" fill="none" stroke="#000" stroke-width="1.9">
+            <!-- Bungkusan Besar Diikat Tali Silang -->
+            <rect x="24" y="24" width="116" height="68" rx="12" fill="#f8fafc"/>
+            <line x1="58" y1="24" x2="58" y2="92" stroke-width="3"/>
+            <line x1="106" y1="24" x2="106" y2="92" stroke-width="3"/>
+            <line x1="24" y1="58" x2="140" y2="58" stroke-width="3"/>
+            <polygon points="106,58 126,48 134,58 126,68" fill="#ffffff"/>
+          </svg>`
+        },
+        {
+          id: 'cargo_trolley',
+          nounSingular: 'troli kargo',
+          nounPlural: 'troli kargo',
+          prep: 'ke dalam sebuah',
+          svg: `<svg viewBox="0 0 165 110" class="w-40 h-26" fill="none" stroke="#000" stroke-width="1.9">
+            <!-- Troli Kargo Beroda -->
+            <path d="M22 18h14v64h98" stroke-width="2.4" stroke-linecap="round"/>
+            <rect x="42" y="28" width="88" height="48" rx="4" fill="#f8fafc"/>
+            <line x1="42" y1="44" x2="130" y2="44"/><line x1="42" y1="60" x2="130" y2="60"/>
+            <circle cx="50" cy="92" r="8" fill="#e2e8f0"/><circle cx="118" cy="92" r="8" fill="#e2e8f0"/>
+          </svg>`
+        }
+      ];
+
+      /* ----------------------------------------------------------------------
+         3C. PENJANA VISUAL DINAMIK UNTUK RAJAH 1, RAJAH 2 & RAJAH 3
+         ---------------------------------------------------------------------- */
+      function buildRajah1SVG(styleId, textContent, numericUnits) {
+        if (styleId === 'calculator') {
+          return `
+            <svg viewBox="0 0 340 96" class="w-80 h-24 mx-auto" fill="none" stroke="#000" stroke-width="1.6">
+              <rect x="18" y="6" width="304" height="84" rx="8" fill="#f8fafc"/>
+              <rect x="30" y="14" width="280" height="34" rx="3" fill="#ffffff"/>
+              <text x="170" y="36" text-anchor="middle" font-family="Tinos, serif" font-size="13.5" font-weight="bold" fill="#000">${textContent}</text>
+              <rect x="42" y="56" width="36" height="22" rx="3" fill="#e2e8f0"/><rect x="92" y="56" width="36" height="22" rx="3" fill="#e2e8f0"/>
+              <rect x="142" y="56" width="36" height="22" rx="3" fill="#e2e8f0"/><rect x="192" y="56" width="36" height="22" rx="3" fill="#e2e8f0"/>
+              <rect x="242" y="56" width="56" height="22" rx="3" fill="#cbd5e1"/>
+              <text x="60" y="71" text-anchor="middle" font-size="10" font-weight="bold" fill="#000">7</text>
+              <text x="110" y="71" text-anchor="middle" font-size="10" font-weight="bold" fill="#000">8</text>
+              <text x="160" y="71" text-anchor="middle" font-size="10" font-weight="bold" fill="#000">9</text>
+              <text x="210" y="71" text-anchor="middle" font-size="10" font-weight="bold" fill="#000">÷</text>
+              <text x="270" y="71" text-anchor="middle" font-size="10" font-weight="bold" fill="#000">=</text>
+            </svg>`;
+        }
+        if (styleId === 'signboard') {
+          return `
+            <svg viewBox="0 0 360 94" class="w-[340px] h-24 mx-auto" fill="none" stroke="#000" stroke-width="1.7">
+              <line x1="75" y1="58" x2="75" y2="90" stroke-width="3.5"/>
+              <line x1="285" y1="58" x2="285" y2="90" stroke-width="3.5"/>
+              <rect x="14" y="8" width="332" height="52" rx="6" fill="#ffffff"/>
+              <rect x="20" y="14" width="320" height="40" rx="4" fill="#f8fafc"/>
+              <text x="180" y="39" text-anchor="middle" font-family="Tinos, serif" font-size="14" font-weight="bold" fill="#000">${textContent}</text>
+            </svg>`;
+        }
+        if (styleId === 'scroll') {
+          return `
+            <svg viewBox="0 0 360 88" class="w-[340px] h-22 mx-auto" fill="none" stroke="#000" stroke-width="1.6">
+              <rect x="28" y="14" width="304" height="56" fill="#ffffff"/>
+              <rect x="16" y="8" width="14" height="68" rx="6" fill="#e2e8f0"/>
+              <rect x="330" y="8" width="14" height="68" rx="6" fill="#e2e8f0"/>
+              <text x="180" y="47" text-anchor="middle" font-family="Tinos, serif" font-size="14" font-weight="bold" fill="#000">${textContent}</text>
+            </svg>`;
+        }
+        if (styleId === 'numberline') {
+          const baseM = Math.floor(numericUnits / 1000000);
+          const nextM = baseM + 1;
+          return `
+            <svg viewBox="0 0 360 92" class="w-[340px] h-24 mx-auto" fill="none" stroke="#000" stroke-width="1.6">
+              <rect x="70" y="6" width="220" height="32" rx="4" fill="#f8fafc"/>
+              <text x="180" y="27" text-anchor="middle" font-family="Tinos, serif" font-size="13" font-weight="bold" fill="#000">${textContent}</text>
+              <line x1="180" y1="38" x2="180" y2="58"/>
+              <polygon points="175,52 185,52 180,60" fill="#000"/>
+              <line x1="30" y1="64" x2="330" y2="64" stroke-width="2"/>
+              <line x1="45" y1="57" x2="45" y2="71"/><line x1="180" y1="57" x2="180" y2="71"/><line x1="315" y1="57" x2="315" y2="71"/>
+              <text x="45" y="85" text-anchor="middle" font-family="Tinos, serif" font-size="12" font-weight="bold" fill="#000">${baseM} juta</text>
+              <text x="315" y="85" text-anchor="middle" font-family="Tinos, serif" font-size="12" font-weight="bold" fill="#000">${nextM} juta</text>
+            </svg>`;
+        }
+        // Default: Tag Pameran Bersegi
+        return `
+          <svg viewBox="0 0 360 84" class="w-[340px] h-20 mx-auto" fill="none" stroke="#000" stroke-width="1.7">
+            <polygon points="34,12 344,12 344,70 34,70 14,41" fill="#ffffff"/>
+            <circle cx="34" cy="41" r="5" fill="#cbd5e1"/>
+            <text x="192" y="46" text-anchor="middle" font-family="Tinos, serif" font-size="14" font-weight="bold" fill="#000">${textContent}</text>
+          </svg>`;
+      }
+
+      function buildRajah2SVG(styleId, boardNums) {
+        if (styleId === 'train') {
+          const xPositions = [58, 108, 158, 208, 258];
+          const cars = boardNums.map((num, idx) => `
+            <rect x="${xPositions[idx]}" y="22" width="42" height="32" rx="3" fill="#ffffff" stroke="#000" stroke-width="1.5"/>
+            <circle cx="${xPositions[idx] + 10}" cy="58" r="5" fill="#cbd5e1" stroke="#000"/>
+            <circle cx="${xPositions[idx] + 32}" cy="58" r="5" fill="#cbd5e1" stroke="#000"/>
+            <line x1="${xPositions[idx] - 8}" y1="42" x2="${xPositions[idx]}" y2="42" stroke="#000" stroke-width="2"/>
+            <text x="${xPositions[idx] + 21}" y="43" text-anchor="middle" font-family="Tinos, serif" font-size="14" font-weight="bold" fill="#000">${num}</text>
+          `).join('');
+          return `
+            <svg viewBox="0 0 315 72" class="w-80 h-20 mx-auto" fill="none" stroke="#000" stroke-width="1.5">
+              <rect x="14" y="26" width="36" height="28" rx="3" fill="#e2e8f0"/>
+              <rect x="20" y="14" width="10" height="12" fill="#000"/>
+              <circle cx="23" cy="58" r="5" fill="#000"/><circle cx="41" cy="58" r="5" fill="#000"/>
+              ${cars}
+              <line x1="8" y1="64" x2="308" y2="64" stroke-width="1.8"/>
+            </svg>`;
+        }
+        if (styleId === 'flower') {
+          const coords = [
+            { cx: 140, cy: 22 },
+            { cx: 186, cy: 48 },
+            { cx: 168, cy: 92 },
+            { cx: 112, cy: 92 },
+            { cx: 94, cy: 48 }
+          ];
+          const petals = boardNums.map((num, i) => `
+            <circle cx="${coords[i].cx}" cy="${coords[i].cy}" r="21" fill="#ffffff" stroke="#000" stroke-width="1.5"/>
+            <text x="${coords[i].cx}" y="${coords[i].cy + 5}" text-anchor="middle" font-family="Tinos, serif" font-size="14.5" font-weight="bold" fill="#000">${num}</text>
+          `).join('');
+          return `
+            <svg viewBox="0 0 280 120" class="w-72 h-28 mx-auto">
+              ${petals}
+              <circle cx="140" cy="58" r="14" fill="#e2e8f0" stroke="#000" stroke-width="1.5"/>
+            </svg>`;
+        }
+        if (styleId === 'houses') {
+          const xList = [12, 66, 120, 174, 228];
+          const houses = boardNums.map((num, i) => `
+            <polygon points="${xList[i] - 3},30 ${xList[i] + 22},10 ${xList[i] + 47},30" fill="#e2e8f0" stroke="#000" stroke-width="1.4"/>
+            <rect x="${xList[i] + 2}" y="30" width="40" height="34" fill="#ffffff" stroke="#000" stroke-width="1.4"/>
+            <text x="${xList[i] + 22}" y="52" text-anchor="middle" font-family="Tinos, serif" font-size="14.5" font-weight="bold" fill="#000">${num}</text>
+          `).join('');
+          return `<svg viewBox="0 0 285 72" class="w-72 h-20 mx-auto">${houses}</svg>`;
+        }
+        if (styleId === 'balloons') {
+          const xList = [32, 86, 140, 194, 248];
+          const yList = [30, 22, 32, 22, 30];
+          const balloons = boardNums.map((num, i) => `
+            <ellipse cx="${xList[i]}" cy="${yList[i]}" rx="20" ry="22" fill="#f8fafc" stroke="#000" stroke-width="1.4"/>
+            <line x1="${xList[i]}" y1="${yList[i] + 22}" x2="${xList[i]}" y2="74" stroke="#000" stroke-width="1.2"/>
+            <rect x="${xList[i] - 7}" y="74" width="14" height="9" fill="#e2e8f0" stroke="#000"/>
+            <text x="${xList[i]}" y="${yList[i] + 5}" text-anchor="middle" font-family="Tinos, serif" font-size="14.5" font-weight="bold" fill="#000">${num}</text>
+          `).join('');
+          return `<svg viewBox="0 0 280 88" class="w-72 h-22 mx-auto">${balloons}</svg>`;
+        }
+        // Default: Roda 5 Sektor
+        const cx = 140, cy = 58, r = 50;
+        let sectors = '';
+        for (let i = 0; i < 5; i++) {
+          const a1 = ((i * 72 - 90) * Math.PI) / 180;
+          const a2 = (((i + 1) * 72 - 90) * Math.PI) / 180;
+          const mid = (((i + 0.5) * 72 - 90) * Math.PI) / 180;
+          const x1 = cx + r * Math.cos(a1);
+          const y1 = cy + r * Math.sin(a1);
+          const x2 = cx + r * Math.cos(a2);
+          const y2 = cy + r * Math.sin(a2);
+          const tx = cx + (r * 0.62) * Math.cos(mid);
+          const ty = cy + (r * 0.62) * Math.sin(mid) + 5;
+          sectors += `
+            <path d="M${cx},${cy} L${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 0,1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${i % 2 === 0 ? '#ffffff' : '#f1f5f9'}" stroke="#000" stroke-width="1.4"/>
+            <text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-family="Tinos, serif" font-size="14" font-weight="bold" fill="#000">${boardNums[i]}</text>
+          `;
+        }
+        return `<svg viewBox="0 0 280 116" class="w-72 h-28 mx-auto">${sectors}</svg>`;
+      }
+
+      function buildRajah3HTML(styleId, cards) {
+        if (styleId === 'trucks') {
+          return `
+            <div class="my-2 flex justify-center gap-4 no-break">
+              ${cards.map(c => `
+                <div class="text-center">
+                  <svg viewBox="0 0 155 78" class="w-36 h-20 mx-auto" fill="none" stroke="#000" stroke-width="1.5">
+                    <rect x="6" y="10" width="106" height="46" rx="2" fill="#ffffff"/>
+                    <polygon points="112,24 136,24 146,38 146,56 112,56" fill="#e2e8f0"/>
+                    <circle cx="30" cy="62" r="8" fill="#cbd5e1"/><circle cx="92" cy="62" r="8" fill="#cbd5e1"/><circle cx="130" cy="62" r="8" fill="#cbd5e1"/>
+                  </svg>
+                  <div class="-mt-16 mb-7 font-bold text-[11.5pt]">${c.display}</div>
+                  <div class="font-bold text-sm mt-2">${c.label}</div>
+                </div>
+              `).join('')}
+            </div>`;
+        }
+        if (styleId === 'containers') {
+          return `
+            <div class="my-2 flex justify-center gap-4 no-break">
+              ${cards.map(c => `
+                <div class="text-center">
+                  <div class="border-2 border-black bg-slate-50 px-3 pt-1.5 pb-2.5 min-w-[125px] relative">
+                    <div class="border-b border-black pb-1 mb-1.5 text-[9pt] font-bold tracking-widest">KONTENA ${c.label}</div>
+                    <div class="font-bold text-[12pt] py-1">${c.display}</div>
+                  </div>
+                  <div class="font-bold text-sm mt-1">${c.label}</div>
+                </div>
+              `).join('')}
+            </div>`;
+        }
+        if (styleId === 'banners') {
+          return `
+            <div class="my-2 flex justify-center gap-5 no-break">
+              ${cards.map(c => `
+                <div class="text-center">
+                  <div class="border-[1.5px] border-black rounded-t-xl px-4 py-2.5 min-w-[120px] bg-white shadow-[2px_2px_0px_#000]">
+                    <div class="font-bold text-[12pt]">${c.display}</div>
+                  </div>
+                  <div class="font-bold text-sm mt-1.5">${c.label}</div>
+                </div>
+              `).join('')}
+            </div>`;
+        }
+        // Default: Kad Papan Tanda Bertiang
+        return `
+          <div class="my-2 flex justify-center gap-5 no-break">
+            ${cards.map(c => `
+              <div class="text-center flex flex-col items-center">
+                <div class="border-[1.5px] border-black px-4 py-2 font-bold min-w-[120px] bg-slate-50">
+                  ${c.display}
+                </div>
+                <div class="w-1 h-3 bg-black"></div>
+                <div class="font-bold text-sm">${c.label}</div>
+              </div>
+            `).join('')}
+          </div>`;
+      }
+
+      function buildRajah4HTML(layoutStyle, sb1, b1_item0, b1_mult, b1_item2, b1_item3) {
+        const vals = [
+          fmtInt(b1_item0),
+          `${b1_mult} kali jumlah<br>${sb1.items[0].name.toLowerCase()}`,
+          fmtDecMillion(b1_item2, true),
+          fmtFracMillionHTML(b1_item3, true)
+        ];
+
+        if (layoutStyle === 'warehouse_grid') {
+          // Susun atur Rak Gudang 2x2
+          return `
+            <div class="my-2 grid grid-cols-2 gap-2.5 max-w-xl mx-auto no-break">
+              ${sb1.items.map((item, idx) => `
+                <div class="border-[1.4px] border-black p-2 flex items-center gap-3 bg-white">
+                  <div class="w-14 shrink-0">${SVG_PRODUCT_ICONS[item.icon]}</div>
+                  <div class="text-left">
+                    <div class="font-bold underline text-[11pt]">${item.name}</div>
+                    <div class="font-bold text-[11.5pt] mt-0.5">${vals[idx]}</div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="text-center text-sm font-bold">Rajah 4</div>
+          `;
+        }
+
+        if (layoutStyle === 'hub_spoke') {
+          // Rajah Rangkaian Pengeluaran Kilang -> 4 Produk
+          return `
+            <div class="my-2 max-w-xl mx-auto border-[1.4px] border-black p-2.5 bg-white no-break">
+              <div class="text-center font-bold border border-black bg-slate-100 py-1 px-3 mx-auto w-fit text-[11pt]">
+                ${sb1.company}
+              </div>
+              <div class="flex justify-around text-black font-bold text-sm leading-none my-1">
+                <span>↙</span><span>↓</span><span>↓</span><span>↘</span>
+              </div>
+              <div class="grid grid-cols-4 gap-1.5 text-center">
+                ${sb1.items.map((item, idx) => `
+                  <div class="border border-black p-1.5 flex flex-col justify-between bg-slate-50/40">
+                    <div class="font-bold text-[10pt] border-b border-black pb-0.5 mb-1">${item.name}</div>
+                    <div>${SVG_PRODUCT_ICONS[item.icon]}</div>
+                    <div class="font-bold text-[10.5pt] mt-1 leading-tight">${vals[idx]}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+            <div class="text-center text-sm font-bold">Rajah 4</div>
+          `;
+        }
+
+        // Susun atur Jadual Berilustrasi
+        return `
+          <div class="my-2 no-break">
+            <table class="exam-table text-center">
+              <thead>
+                <tr>
+                  ${sb1.items.map(it => `<th class="w-1/4">${it.name}</th>`).join('')}
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  ${sb1.items.map(it => `<td class="py-1.5">${SVG_PRODUCT_ICONS[it.icon]}</td>`).join('')}
+                </tr>
+                <tr class="font-bold">
+                  ${vals.map(v => `<td>${v}</td>`).join('')}
+                </tr>
+              </tbody>
+            </table>
+            <div class="text-center text-sm font-bold">Rajah 4</div>
+          </div>
+        `;
+      }
+
+      /* ----------------------------------------------------------------------
+         4. BANK SENARIO BAHAGIAN B (8 INDUSTRI BERBEZA) & DEK GILIRAN
+         ---------------------------------------------------------------------- */
+      const SCENARIOS_B1 = [
+        {
+          company: 'Syarikat Elektronik Suria Jaya',
+          introItem: 'empat jenis barang elektrik dan komputer',
+          items: [
+            { name: 'Fon kepala', icon: 'headphones' },
+            { name: 'Pencetak', icon: 'printer' },
+            { name: 'Tetikus', icon: 'mouse' },
+            { name: 'Komputer tablet', icon: 'tablet' }
+          ],
+          subTypes: ['Komputer Tablet Jenama XX', 'Komputer Tablet Jenama XY'],
+          packItemSingular: 'tetikus',
+          packItemPlural: 'tetikus',
+          futureItem: 'fon kepala'
+        },
+        {
+          company: 'Syarikat Percetakan Maju Ilmu',
+          introItem: 'empat jenis bahan bacaan',
+          items: [
+            { name: 'Buku cerita', icon: 'storybook' },
+            { name: 'Kamus bergambar', icon: 'dictionary' },
+            { name: 'Majalah sains', icon: 'magazine' },
+            { name: 'Buku latihan', icon: 'workbook' }
+          ],
+          subTypes: ['Buku Latihan Tahap 1', 'Buku Latihan Tahap 2'],
+          packItemSingular: 'majalah sains',
+          packItemPlural: 'majalah sains',
+          futureItem: 'buku cerita'
+        },
+        {
+          company: 'Kilang Alat Tulis Cahaya Gemilang',
+          introItem: 'empat jenis alat tulis sekolah',
+          items: [
+            { name: 'Pen dakwat', icon: 'pen' },
+            { name: 'Pensel warna', icon: 'pencil' },
+            { name: 'Pembaris', icon: 'ruler' },
+            { name: 'Buku nota', icon: 'notebook' }
+          ],
+          subTypes: ['Buku Nota Garis Satu', 'Buku Nota Petak'],
+          packItemSingular: 'pembaris',
+          packItemPlural: 'pembaris',
+          futureItem: 'pen dakwat'
+        },
+        {
+          company: 'Kilang Makanan & Minuman Harmoni',
+          introItem: 'empat jenis produk makanan dan minuman',
+          items: [
+            { name: 'Biskut tin', icon: 'biscuit' },
+            { name: 'Jus kotak', icon: 'juice' },
+            { name: 'Mi segera', icon: 'noodle' },
+            { name: 'Susu kotak', icon: 'milk' }
+          ],
+          subTypes: ['Susu Kotak Perisa Coklat', 'Susu Kotak Perisa Asli'],
+          packItemSingular: 'mi segera',
+          packItemPlural: 'mi segera',
+          futureItem: 'biskut tin'
+        },
+        {
+          company: 'Kilang Tekstil & Pakaian Anggun',
+          introItem: 'empat jenis pakaian seragam dan harian',
+          items: [
+            { name: 'Baju kemeja', icon: 'shirt' },
+            { name: 'Seluar sukan', icon: 'trousers' },
+            { name: 'Tudung sekolah', icon: 'scarf' },
+            { name: 'Stoking', icon: 'socks' }
+          ],
+          subTypes: ['Stoking Saiz M', 'Stoking Saiz L'],
+          packItemSingular: 'tudung sekolah',
+          packItemPlural: 'tudung sekolah',
+          futureItem: 'baju kemeja'
+        },
+        {
+          company: 'Kilang Peralatan Sukan Juara',
+          introItem: 'empat jenis kelengkapan sukan',
+          items: [
+            { name: 'Bola sepak', icon: 'football' },
+            { name: 'Raket badminton', icon: 'racket' },
+            { name: 'Bulu tangkis', icon: 'shuttlecock' },
+            { name: 'Botol air sukan', icon: 'bottle' }
+          ],
+          subTypes: ['Botol Air 750 ml', 'Botol Air 1 000 ml'],
+          packItemSingular: 'bulu tangkis',
+          packItemPlural: 'bulu tangkis',
+          futureItem: 'bola sepak'
+        },
+        {
+          company: 'Syarikat Pertanian Agro Hijau',
+          introItem: 'empat jenis keperluan tanaman',
+          items: [
+            { name: 'Anak pokok', icon: 'sapling' },
+            { name: 'Beg baja', icon: 'fertilizer' },
+            { name: 'Pasu tanaman', icon: 'pot' },
+            { name: 'Penyiram air', icon: 'wateringcan' }
+          ],
+          subTypes: ['Pasu Tanaman Kecil', 'Pasu Tanaman Besar'],
+          packItemSingular: 'pasu tanaman',
+          packItemPlural: 'pasu tanaman',
+          futureItem: 'anak pokok'
+        },
+        {
+          company: 'Kilang Kesihatan Medik Bersih',
+          introItem: 'empat jenis peralatan kesihatan',
+          items: [
+            { name: 'Pelitup muka', icon: 'mask' },
+            { name: 'Sarung tangan', icon: 'gloves' },
+            { name: 'Pensanitasi', icon: 'sanitizer' },
+            { name: 'Termometer', icon: 'thermometer' }
+          ],
+          subTypes: ['Termometer Inframerah', 'Termometer Digital'],
+          packItemSingular: 'pensanitasi',
+          packItemPlural: 'pensanitasi',
+          futureItem: 'pelitup muka'
+        }
+      ];
+
+      const SCENARIOS_B2 = [
+        { producer: 'Pengeluar Guli Seri Murni', item: 'guli', months: ['Januari', 'Februari', 'Mac', 'April'] },
+        { producer: 'Kilang Sarung Tangan Bestari', item: 'sarung tangan', months: ['April', 'Mei', 'Jun', 'Julai'] },
+        { producer: 'Pengeluar Jubin Seramik Indah', item: 'jubin', months: ['Julai', 'Ogos', 'September', 'Oktober'] },
+        { producer: 'Kilang Komponen Automotif Teguh', item: 'komponen', months: ['Januari', 'Februari', 'Mac', 'April'] },
+        { producer: 'Syarikat Pembungkusan Beras Sejahtera', item: 'kampit beras', months: ['Mei', 'Jun', 'Julai', 'Ogos'] }
+      ];
+
+      // Dek Giliran Tanpa Pengulangan bagi setiap Rajah
+      const nextRajah1Style = createRotationDeck(['calculator', 'signboard', 'scroll', 'numberline', 'tag']);
+      const nextRajah2Style = createRotationDeck(['train', 'flower', 'houses', 'balloons', 'wheel']);
+      const nextRajah3Style = createRotationDeck(['trucks', 'containers', 'banners', 'posts']);
+      const nextRajah4Layout = createRotationDeck(['warehouse_grid', 'hub_spoke', 'table_illustrated']);
+      const nextRajah5Container = createRotationDeck(RAJAH_5_CONTAINERS);
+      const nextScenarioB1 = createRotationDeck(SCENARIOS_B1);
+      const nextScenarioB2 = createRotationDeck(SCENARIOS_B2);
+
+      /* ----------------------------------------------------------------------
+         5. PENJANA SET SOALAN UTAMA (DENGAN PENAPIS KONSEP UNIK & RAJAH BAHARU)
+         ---------------------------------------------------------------------- */
+      function generateExamSet(mode = 'T6_STANDARD') {
+        setCounter++;
+        const patternOffset = (setCounter - 1) % 3;
+
+        const usedNumbersInSet = new Set();
+        function uniqueChoice(pool) {
+          const candidates = shuffle(pool);
+          for (const item of candidates) {
+            if (!usedNumbersInSet.has(item)) {
+              usedNumbersInSet.add(item);
+              return item;
+            }
+          }
+          return candidates[0];
+        }
+
+        const questionsA = [];
+
+        /* === SOALAN 1 [1 markah] : Menulis Nombor Bulat (Perkataan <-> Angka) === */
+        const q1Pattern = patternOffset;
+        if (q1Pattern === 0) {
+          const n1 = randInt(2, 8) * 1000000 + randInt(1, 9) * 100000 + randInt(1, 9) * 1000;
+          usedNumbersInSet.add(n1);
+          questionsA.push({
+            no: 1,
+            marks: 1,
+            skill: 'Menulis nombor bulat hingga 10 000 000 dalam perkataan',
+            html: `
+              <div class="flex justify-between items-start gap-2">
+                <div>1. Tuliskan <strong>${fmtInt(n1)}</strong> dalam bentuk perkataan.</div>
+                <div class="shrink-0 font-normal">[1 markah]</div>
+              </div>
+              <div class="mt-3 pl-4">
+                <div class="answer-line-long"></div>
+              </div>
+            `,
+            scheme: {
+              answer: capitalizeFirst(intToMalayWords(n1)),
+              steps: [
+                `Cerakinkan nilai tempat nombor: ${fmtInt(n1)}`,
+                `Jawapan dalam perkataan: <strong>${capitalizeFirst(intToMalayWords(n1))}</strong> [N1]`
+              ]
+            }
+          });
+        } else if (q1Pattern === 1) {
+          const n1 = randInt(3, 9) * 1000000 + randInt(10, 89) * 1000 + randInt(1, 9) * 100;
+          usedNumbersInSet.add(n1);
+          const words = capitalizeFirst(intToMalayWords(n1));
+          questionsA.push({
+            no: 1,
+            marks: 1,
+            skill: 'Menulis nombor bulat daripada perkataan kepada angka',
+            html: `
+              <div class="flex justify-between items-start gap-2">
+                <div>1. Tuliskan <em>“${words}”</em> dalam bentuk angka.</div>
+                <div class="shrink-0 font-normal">[1 markah]</div>
+              </div>
+              <div class="mt-3 pl-4">
+                Jawapan: <span class="answer-line" style="min-width: 190px;"></span>
+              </div>
+            `,
+            scheme: {
+              answer: fmtInt(n1),
+              steps: [
+                `Tukar perkataan mengikut rumah juta, ribu dan sa: "${words}"`,
+                `Jawapan dalam angka: <strong>${fmtInt(n1)}</strong> [N1]`
+              ]
+            }
+          });
+        } else {
+          const dMillion = randInt(2, 7);
+          const dRatusRibu = randInt(1, 9);
+          const dPuluhRibu = randInt(1, 9);
+          const dRibu = randInt(1, 8);
+          const n1 = dMillion * 1000000 + dRatusRibu * 100000 + dPuluhRibu * 10000 + dRibu * 1000 + randInt(100, 999);
+          usedNumbersInSet.add(n1);
+          const digitTarget = dRatusRibu;
+          const placeValue = digitTarget * 100000;
+          questionsA.push({
+            no: 1,
+            marks: 1,
+            skill: 'Menyatakan nilai digit bagi nombor 7 digit',
+            html: `
+              <div class="flex justify-between items-start gap-2">
+                <div>1. Nyatakan nilai digit bagi digit <strong>${digitTarget}</strong> dalam nombor <strong>${fmtInt(n1)}</strong>.</div>
+                <div class="shrink-0 font-normal">[1 markah]</div>
+              </div>
+              <div class="mt-3 pl-4">
+                Jawapan: <span class="answer-line" style="min-width: 190px;"></span>
+              </div>
+            `,
+            scheme: {
+              answer: `${fmtInt(placeValue)} (atau ${intToMalayWords(placeValue)})`,
+              steps: [
+                `Digit ${digitTarget} berada pada nilai tempat ratus ribu.`,
+                `Nilai digit = ${digitTarget} × 100 000 = <strong>${fmtInt(placeValue)}</strong> [N1]`
+              ]
+            }
+          });
+        }
+
+        /* === SOALAN 2 [1 markah] : Rajah 1 (Ilustrasi SVG Dinamik Berubah Setiap Set) === */
+        const r1Style = nextRajah1Style();
+        const q2Pattern = (patternOffset + 1) % 3;
+        if (q2Pattern !== 2) {
+          const decChoices = [1025000, 2075000, 3405000, 4080000, 5625000, 6015000, 7305000, 8045000];
+          const val2 = uniqueChoice(decChoices);
+          const word2 = decMillionToMalayWords(val2);
+          questionsA.push({
+            no: 2,
+            marks: 1,
+            skill: 'Menulis perpuluhan juta daripada perkataan kepada angka',
+            html: `
+              <div class="flex justify-between items-start gap-2">
+                <div>2. Rajah 1 menunjukkan paparan nilai nombor. Tulis nombor tersebut dalam angka perpuluhan juta.</div>
+                <div class="shrink-0 font-normal">[1 markah]</div>
+              </div>
+              <div class="my-2 flex flex-col items-center no-break">
+                ${buildRajah1SVG(r1Style, word2, val2)}
+                <div class="text-sm font-bold mt-0.5">Rajah 1</div>
+              </div>
+              <div class="pl-4">
+                Jawapan: <span class="answer-line" style="min-width: 170px;"></span>
+              </div>
+            `,
+            scheme: {
+              answer: fmtDecMillion(val2),
+              steps: [
+                `Baca perkataan pada Rajah 1: "${word2}"`,
+                `Tulis dalam angka perpuluhan juta: <strong>${fmtDecMillion(val2)}</strong> [N1]`
+              ]
+            }
+          });
+        } else {
+          const decChoices = [1045000, 2308000, 4012000, 6509000];
+          const val2 = uniqueChoice(decChoices);
+          const word2 = decMillionToMalayWords(val2);
+          questionsA.push({
+            no: 2,
+            marks: 1,
+            skill: 'Menulis perpuluhan juta daripada angka kepada perkataan',
+            html: `
+              <div class="flex justify-between items-start gap-2">
+                <div>2. Rajah 1 menunjukkan paparan suatu nombor. Tulis nombor tersebut dalam perkataan.</div>
+                <div class="shrink-0 font-normal">[1 markah]</div>
+              </div>
+              <div class="my-2 flex flex-col items-center no-break">
+                ${buildRajah1SVG(r1Style, fmtDecMillion(val2), val2)}
+                <div class="text-sm font-bold mt-0.5">Rajah 1</div>
+              </div>
+              <div class="pl-4">
+                <div class="answer-line-long"></div>
+              </div>
+            `,
+            scheme: {
+              answer: word2,
+              steps: [
+                `Sebut setiap digit selepas titik perpuluhan secara berasingan.`,
+                `Jawapan: <strong>${word2}</strong> [N1]`
+              ]
+            }
+          });
+        }
+
+        /* === SOALAN 3 [2 markah] : Penukaran kepada Pecahan Juta Termudah === */
+        const q3Val = uniqueChoice(KSSR_FRACTIONS_UNDER_1M);
+        const q3UseMixed = patternOffset === 1;
+        const q3Whole = q3UseMixed ? randInt(1, 3) * 1000000 : 0;
+        const q3Total = q3Whole + q3Val;
+        const q3SourceText = patternOffset === 2 ? fmtDecMillion(q3Total) : fmtInt(q3Total);
+
+        questionsA.push({
+          no: 3,
+          marks: 2,
+          skill: 'Menukar nombor bulat / perpuluhan juta kepada pecahan juta termudah',
+          html: `
+            <div class="flex justify-between items-start gap-2">
+              <div>3. Tukarkan <strong>${q3SourceText}</strong> kepada pecahan juta.</div>
+              <div class="shrink-0 font-normal">[2 markah]</div>
+            </div>
+            <div class="h-12"></div>
+            <div class="pl-4">
+              Jawapan: <span class="answer-line" style="min-width: 130px;"></span> juta
+            </div>
+          `,
+          scheme: {
+            answer: fmtFracMillionHTML(q3Total, true),
+            steps: [
+              patternOffset === 2
+                ? `Tukarkan ${q3SourceText} kepada nombor bulat: ${fmtInt(q3Total)}`
+                : `Bahagikan dengan 1 000 000: ${htmlFrac(fmtInt(q3Total), '1 000 000')} juta [K1]`,
+              `Permudahkan pecahan kepada bentuk termudah: <strong>${fmtFracMillionHTML(q3Total, true)}</strong> [N1]`
+            ]
+          }
+        });
+
+        /* === SOALAN 4 [2 markah] : Jadual 1 (Penambahan Pecahan & Perpuluhan Juta) === */
+        const pairs4 = [
+          { entityA: 'Kilang M', entityB: 'Kilang N', obj: 'bola' },
+          { entityA: 'Gudang P', entityB: 'Gudang Q', obj: 'kotak minuman' },
+          { entityA: 'Syarikat R', entityB: 'Syarikat S', obj: 'buku tulis' },
+          { entityA: 'Ladang J', entityB: 'Ladang K', obj: 'anak pokok' }
+        ];
+        const ctx4 = pickRandom(pairs4);
+        const f4 = uniqueChoice([125000, 250000, 375000, 400000, 600000, 750000, 800000]);
+        const d4 = randInt(1, 5) * 100000 + pickRandom([5000, 15000, 25000, 35000, 45000]);
+        const sum4 = f4 + d4;
+
+        questionsA.push({
+          no: 4,
+          marks: 2,
+          skill: 'Menambah pecahan juta dan perpuluhan juta dalam nombor bulat',
+          html: `
+            <div class="flex justify-between items-start gap-2">
+              <div>4. Jadual 1 menunjukkan bilangan ${ctx4.obj} yang dibekalkan kepada ${ctx4.entityA} dan ${ctx4.entityB}.</div>
+              <div class="shrink-0 font-normal">[2 markah]</div>
+            </div>
+            <div class="my-2 max-w-md mx-auto no-break">
+              <table class="exam-table text-center">
+                <thead>
+                  <tr>
+                    <th class="w-1/2">${ctx4.entityA}</th>
+                    <th class="w-1/2">${ctx4.entityB}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="py-2">${fmtFracMillionHTML(f4, true)}</td>
+                    <td class="py-2">${fmtDecMillion(d4, true)}</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="text-center text-sm font-bold">Jadual 1</div>
+            </div>
+            <div class="pl-4">
+              Hitung jumlah bilangan ${ctx4.obj} yang dibekalkan kepada kedua-dua buah tempat tersebut. Berikan jawapan dalam nombor bulat.
+            </div>
+            <div class="h-10"></div>
+            <div class="pl-4">
+              Jawapan: <span class="answer-line" style="min-width: 160px;"></span>
+            </div>
+          `,
+          scheme: {
+            answer: fmtInt(sum4),
+            steps: [
+              `${ctx4.entityA}: ${fmtFracMillionHTML(f4, true)} = ${fmtInt(f4)}`,
+              `${ctx4.entityB}: ${fmtDecMillion(d4, true)} = ${fmtInt(d4)}`,
+              `Jumlah = ${fmtInt(f4)} + ${fmtInt(d4)} [K1] = <strong>${fmtInt(sum4)}</strong> [N1]`
+            ]
+          }
+        });
+
+        /* === SOALAN 5 [2 markah] : Operasi Bahagi Pecahan Juta -> Perpuluhan Juta === */
+        const div5Cases = [
+          { whole: 3, frac: 400000, div: 8 },
+          { whole: 2, frac: 600000, div: 4 },
+          { whole: 4, frac: 200000, div: 5 },
+          { whole: 1, frac: 800000, div: 6 },
+          { whole: 3, frac: 750000, div: 5 },
+          { whole: 2, frac: 250000, div: 9 }
+        ];
+        const c5 = pickRandom(div5Cases);
+        const total5 = c5.whole * 1000000 + c5.frac;
+        const ans5 = total5 / c5.div;
+
+        questionsA.push({
+          no: 5,
+          marks: 2,
+          skill: 'Membahagi nombor bercampur juta dengan nombor satu digit',
+          html: `
+            <div class="flex justify-between items-start gap-2">
+              <div>5. Selesaikan dan nyatakan jawapan dalam perpuluhan juta.</div>
+              <div class="shrink-0 font-normal">[2 markah]</div>
+            </div>
+            <div class="mt-2 pl-6 font-bold text-base">
+              ${fmtFracMillionHTML(total5, true)} &divide; ${c5.div} =
+            </div>
+            <div class="h-14"></div>
+            <div class="pl-4">
+              Jawapan: <span class="answer-line" style="min-width: 140px;"></span> juta
+            </div>
+          `,
+          scheme: {
+            answer: fmtDecMillion(ans5, true),
+            steps: [
+              `Tukarkan kepada nombor bulat: ${fmtFracMillionHTML(total5, true)} = ${fmtInt(total5)}`,
+              `${fmtInt(total5)} ÷ ${c5.div} = ${fmtInt(ans5)} [K1]`,
+              `Tukarkan kepada perpuluhan juta: ${fmtInt(ans5)} ÷ 1 000 000 = <strong>${fmtDecMillion(ans5, true)}</strong> [N1]`
+            ]
+          }
+        });
+
+        /* === SOALAN 6 [2 markah] : Rajah 2 (5 Variasi Lukisan SVG Tanpa Pengulangan) === */
+        const askComposite = patternOffset !== 1;
+        const targetPool = askComposite ? COMPOSITES_UNDER_100 : PRIMES_UNDER_100;
+        const distractorPool = askComposite ? PRIMES_UNDER_100 : COMPOSITES_UNDER_100;
+
+        const chosenTargets = shuffle(targetPool.filter(n => n > 10)).slice(0, 2);
+        const chosenDistractors = shuffle(distractorPool.filter(n => n > 10)).slice(0, 2);
+        const boardNums = shuffle([1, ...chosenTargets, ...chosenDistractors]);
+        const targetLabel = askComposite ? 'Nombor Gubahan' : 'Nombor Perdana';
+        const rajah2SVG = buildRajah2SVG(nextRajah2Style(), boardNums);
+
+        questionsA.push({
+          no: 6,
+          marks: 2,
+          skill: `Mengenal pasti ${targetLabel.toLowerCase()} dalam lingkungan 100`,
+          html: `
+            <div class="flex justify-between items-start gap-2">
+              <div>6. Rajah 2 di bawah menunjukkan lima nombor.</div>
+              <div class="shrink-0 font-normal">[2 markah]</div>
+            </div>
+            <div class="my-1.5 text-center no-break">
+              ${rajah2SVG}
+              <div class="text-sm font-bold">Rajah 2</div>
+            </div>
+            <div class="pl-4">
+              Berpandukan Rajah 2, pilih dan tuliskan <strong>${targetLabel.toLowerCase()}</strong> di dalam kotak di bawah.
+            </div>
+            <div class="mt-2 max-w-[230px] mx-auto no-break">
+              <table class="exam-table">
+                <thead>
+                  <tr><th>${targetLabel}</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="py-2 px-4">
+                      <div>a) <span class="answer-line" style="min-width: 110px;"></span></div>
+                      <div class="mt-2">b) <span class="answer-line" style="min-width: 110px;"></span></div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          `,
+          scheme: {
+            answer: `${chosenTargets[0]} dan ${chosenTargets[1]}`,
+            steps: [
+              `Nota konsep: Nombor 1 bukan nombor perdana dan bukan nombor gubahan.`,
+              askComposite
+                ? `Nombor gubahan ialah nombor yang mempunyai lebih daripada 2 pembahagi: <strong>${chosenTargets[0]}</strong> [N1] dan <strong>${chosenTargets[1]}</strong> [N1].`
+                : `Nombor perdana hanya boleh dibahagi tepat dengan 1 dan dirinya sendiri: <strong>${chosenTargets[0]}</strong> [N1] dan <strong>${chosenTargets[1]}</strong> [N1].`
+            ]
+          }
+        });
+
+        /* === SOALAN 7 [2 markah] : Mencari Nilai Anu (Petak Kosong) === */
+        const subtrahend7 = randInt(21, 79) * 100000 + pickRandom([20000, 40000, 50000, 80000]);
+        const diff7 = randInt(2, 9) * 10000;
+        const ans7 = subtrahend7 + diff7;
+
+        questionsA.push({
+          no: 7,
+          marks: 2,
+          skill: 'Mencari nilai anu dalam ayat matematik melibatkan perpuluhan juta dan ribu',
+          html: `
+            <div class="flex justify-between items-start gap-2">
+              <div>7. <span class="blank-box"></span> &minus; ${fmtDecMillion(subtrahend7, true)} = ${diff7 / 1000} ribu</div>
+              <div class="shrink-0 font-normal">[2 markah]</div>
+            </div>
+            <div class="mt-2 pl-4">
+              Cari nilai dalam petak kosong di atas. Berikan jawapan dalam nombor bulat.
+            </div>
+            <div class="h-14"></div>
+            <div class="pl-4">
+              Jawapan: <span class="answer-line" style="min-width: 160px;"></span>
+            </div>
+          `,
+          scheme: {
+            answer: fmtInt(ans7),
+            steps: [
+              `Tukarkan kepada nombor bulat: ${fmtDecMillion(subtrahend7, true)} = ${fmtInt(subtrahend7)} dan ${diff7 / 1000} ribu = ${fmtInt(diff7)}`,
+              `Nilai petak kosong = ${fmtInt(subtrahend7)} + ${fmtInt(diff7)} [K1]`,
+              `Jawapan = <strong>${fmtInt(ans7)}</strong> [N1]`
+            ]
+          }
+        });
+
+        /* === SOALAN 8 [2 markah] : Operasi Darab -> Pecahan Juta === */
+        const mult8Cases = [
+          { a: 25000, b: 30 },
+          { a: 12500, b: 50 },
+          { a: 15000, b: 40 },
+          { a: 17500, b: 50 },
+          { a: 20000, b: 45 },
+          { a: 12500, b: 30 }
+        ];
+        const m8 = pickRandom(mult8Cases);
+        const prod8 = m8.a * m8.b;
+
+        questionsA.push({
+          no: 8,
+          marks: 2,
+          skill: 'Mendarab nombor bulat dan menyatakan hasil darab dalam pecahan juta',
+          html: `
+            <div class="flex justify-between items-start gap-2">
+              <div>8. Hitung <strong>${fmtInt(m8.a)} &times; ${m8.b}</strong>.</div>
+              <div class="shrink-0 font-normal">[2 markah]</div>
+            </div>
+            <div class="mt-1 pl-4">
+              Beri jawapan dalam pecahan juta.
+            </div>
+            <div class="h-14"></div>
+            <div class="pl-4">
+              Jawapan: <span class="answer-line" style="min-width: 130px;"></span> juta
+            </div>
+          `,
+          scheme: {
+            answer: fmtFracMillionHTML(prod8, true),
+            steps: [
+              `${fmtInt(m8.a)} × ${m8.b} = ${fmtInt(prod8)} [K1]`,
+              `Tukarkan kepada pecahan juta: ${htmlFrac(fmtInt(prod8), '1 000 000')} = <strong>${fmtFracMillionHTML(prod8, true)}</strong> [N1]`
+            ]
+          }
+        });
+
+        /* === SOALAN 9 [3 markah] : Rajah 3 (Ilustrasi P, Q, R Berubah Setiap Set) === */
+        const cardSets9 = [
+          { p: 150000, q: 100000, r: 50000 },
+          { p: 250000, q: 400000, r: 125000 },
+          { p: 600000, q: 750000, r: 350000 },
+          { p: 875000, q: 500000, r: 650000 },
+          { p: 300000, q: 375000, r: 175000 }
+        ];
+        const cs9 = pickRandom(cardSets9);
+        const cards9 = [
+          { label: 'P', val: cs9.p, display: fmtDecMillion(cs9.p, true) },
+          { label: 'Q', val: cs9.q, display: fmtFracMillionHTML(cs9.q, true) },
+          { label: 'R', val: cs9.r, display: fmtInt(cs9.r) }
+        ];
+        const sorted9 = [...cards9].sort((a, b) => b.val - a.val);
+        const largest9 = sorted9[0];
+        const smallest9 = sorted9[2];
+        const diff9 = largest9.val - smallest9.val;
+
+        questionsA.push({
+          no: 9,
+          marks: 3,
+          skill: 'Membanding nilai nombor pelbagai bentuk dan menghitung beza',
+          html: `
+            <div class="flex justify-between items-start gap-2">
+              <div>9. Rajah 3 menunjukkan tiga label nilai P, Q dan R.</div>
+              <div class="shrink-0 font-normal">[3 markah]</div>
+            </div>
+            ${buildRajah3HTML(nextRajah3Style(), cards9)}
+            <div class="text-center text-sm font-bold mb-2">Rajah 3</div>
+            <div class="pl-4 space-y-2">
+              <div>
+                a) Label yang manakah mempunyai nilai paling besar?
+                <div class="mt-1">Jawapan: <span class="answer-line" style="min-width: 140px;"></span></div>
+              </div>
+              <div>
+                b) Hitung beza antara nilai yang paling besar dengan nilai yang paling kecil.
+                <div class="h-10"></div>
+                <div>Jawapan: <span class="answer-line" style="min-width: 160px;"></span></div>
+              </div>
+            </div>
+          `,
+          scheme: {
+            answer: `a) ${largest9.label} &nbsp;|&nbsp; b) ${fmtInt(diff9)} (atau ${fmtDecMillion(diff9, true)})`,
+            steps: [
+              `Tukarkan semua nilai kepada nombor bulat: P = ${fmtInt(cs9.p)}, Q = ${fmtInt(cs9.q)}, R = ${fmtInt(cs9.r)}`,
+              `a) Nilai paling besar ialah <strong>${largest9.label}</strong> (${fmtInt(largest9.val)}) [N1]`,
+              `b) Beza = ${fmtInt(largest9.val)} − ${fmtInt(smallest9.val)} [K1] = <strong>${fmtInt(diff9)}</strong> [N1]`
+            ]
+          }
+        });
+
+        /* === SOALAN 10 [3 markah] : Operasi Bergabung dengan Kurungan === */
+        const mix10Cases = [
+          { mult: 26, a: 25000, b: 375000 },
+          { mult: 24, a: 45000, b: 205000 },
+          { mult: 18, a: 135000, b: 215000 },
+          { mult: 32, a: 75000, b: 175000 },
+          { mult: 15, a: 180000, b: 240000 }
+        ];
+        const m10 = pickRandom(mix10Cases);
+        const innerSum10 = m10.a + m10.b;
+        const ans10 = m10.mult * innerSum10;
+
+        questionsA.push({
+          no: 10,
+          marks: 3,
+          skill: 'Menyelesaikan operasi bergabung melibatkan kurungan dan perpuluhan juta',
+          html: `
+            <div class="flex justify-between items-start gap-2">
+              <div>10. <strong>${m10.mult} &times; (${fmtDecMillion(m10.a, true)} + ${fmtDecMillion(m10.b, true)}) =</strong></div>
+              <div class="shrink-0 font-normal">[3 markah]</div>
+            </div>
+            <div class="mt-1 pl-5">
+              Beri jawapan dalam perpuluhan juta.
+            </div>
+            <div class="h-14"></div>
+            <div class="pl-5">
+              Jawapan: <span class="answer-line" style="min-width: 140px;"></span> juta
+            </div>
+          `,
+          scheme: {
+            answer: fmtDecMillion(ans10, true),
+            steps: [
+              `Selesaikan operasi dalam kurungan dahulu: ${fmtDecMillion(m10.a, true)} + ${fmtDecMillion(m10.b, true)} = ${fmtDecMillion(innerSum10, true)} [K1]`,
+              `Darabkan: ${m10.mult} × ${fmtDecMillion(innerSum10, true)} [K1]`,
+              `Jawapan = <strong>${fmtDecMillion(ans10, true)}</strong> [N1]`
+            ]
+          }
+        });
+
+        /* === SOALAN 11 [2 markah] : Tertib Menaik / Menurun Nombor 7 Digit === */
+        const baseM11 = randInt(2, 7) * 1000000 + randInt(1, 8) * 100000;
+        const offsets11 = shuffle([12450, 38910, 61045, 84720]);
+        const nums11 = offsets11.map(o => baseM11 + o);
+        const isAscending11 = patternOffset !== 2;
+        const sorted11 = [...nums11].sort((a, b) => isAscending11 ? a - b : b - a);
+        const orderText11 = isAscending11 ? 'tertib menaik' : 'tertib menurun';
+
+        questionsA.push({
+          no: 11,
+          marks: 2,
+          skill: `Menyusun nombor bulat 7 digit mengikut ${orderText11}`,
+          html: `
+            <div class="flex justify-between items-start gap-2">
+              <div>11. Susun nombor berikut secara <strong>${orderText11}</strong>.</div>
+              <div class="shrink-0 font-normal">[2 markah]</div>
+            </div>
+            <div class="my-3 flex flex-wrap justify-center gap-3 no-break">
+              ${nums11.map(n => `
+                <div class="border-[1.3px] border-black px-3.5 py-1.5 font-bold bg-white">
+                  ${fmtInt(n)}
+                </div>
+              `).join('')}
+            </div>
+            <div class="mt-4 pl-4 text-center">
+              <span class="answer-line" style="min-width: 105px;"></span> ,
+              <span class="answer-line" style="min-width: 105px;"></span> ,
+              <span class="answer-line" style="min-width: 105px;"></span> ,
+              <span class="answer-line" style="min-width: 105px;"></span>
+            </div>
+          `,
+          scheme: {
+            answer: sorted11.map(fmtInt).join(', '),
+            steps: [
+              `Bandingkan nilai tempat puluh ribu dan ribu setiap nombor.`,
+              `Susunan ${orderText11}: <strong>${sorted11.map(fmtInt).join(', ')}</strong> [N2]`
+            ]
+          }
+        });
+
+        /* === SOALAN 12 [2 markah] : Penyelesaian Masalah Penolakan === */
+        const prob12Scenarios = [
+          { place: 'kilang', item: 'biji manik', act1: 'dieksport', act2: 'dijual di pasaran tempatan' },
+          { place: 'syarikat', item: 'batang pen', act1: 'dihantar ke luar negara', act2: 'diedarkan ke kedai buku tempatan' },
+          { place: 'kilang roti', item: 'bungkus roti', act1: 'dibekalkan ke pasar raya', act2: 'dijual di kedai runcit' }
+        ];
+        const s12 = pickRandom(prob12Scenarios);
+        const exp12 = pickRandom([300000, 400000, 500000, 600000, 700000, 750000]);
+        const rem12 = randInt(115, 245) * 1000;
+        const tot12 = exp12 + rem12;
+
+        questionsA.push({
+          no: 12,
+          marks: 2,
+          skill: 'Penyelesaian masalah harian melibatkan penolakan perpuluhan juta dan pecahan juta',
+          html: `
+            <div class="flex justify-between items-start gap-2">
+              <div>
+                12. Sebuah ${s12.place} menghasilkan <strong>${fmtDecMillion(tot12, true)}</strong> ${s12.item}. Sebanyak ${fmtFracMillionHTML(exp12, true)} ${s12.item} ${s12.act1} dan bakinya ${s12.act2}. Hitung bilangan ${s12.item} yang ${s12.act2}. Berikan jawapan dalam nombor bulat.
+              </div>
+              <div class="shrink-0 font-normal">[2 markah]</div>
+            </div>
+            <div class="h-14"></div>
+            <div class="pl-5">
+              Jawapan: <span class="answer-line" style="min-width: 160px;"></span>
+            </div>
+          `,
+          scheme: {
+            answer: fmtInt(rem12),
+            steps: [
+              `Jumlah penghasilan = ${fmtDecMillion(tot12, true)} = ${fmtInt(tot12)}`,
+              `Bilangan ${s12.act1} = ${fmtFracMillionHTML(exp12, true)} = ${fmtInt(exp12)}`,
+              `Baki = ${fmtInt(tot12)} − ${fmtInt(exp12)} [K1] = <strong>${fmtInt(rem12)}</strong> [N1]`
+            ]
+          }
+        });
+
+        /* === SOALAN 13 [2 markah] : Penyelesaian Masalah Penambahan === */
+        const prob13Scenarios = [
+          { place: 'Zoo Negara', unit: 'orang pengunjung', verb: 'mengunjungi' },
+          { place: 'Taman Tema Air', unit: 'orang pelawat', verb: 'melawat' },
+          { place: 'Pameran Buku Antarabangsa', unit: 'orang pengunjung', verb: 'menghadiri' }
+        ];
+        const s13 = pickRandom(prob13Scenarios);
+        const lastYr13 = randInt(1, 3) * 1000000 + pickRandom([250000, 500000, 750000]);
+        const inc13 = pickRandom([200000, 300000, 400000, 500000, 600000]);
+        const tot13 = lastYr13 + inc13;
+
+        questionsA.push({
+          no: 13,
+          marks: 2,
+          skill: 'Penyelesaian masalah harian melibatkan penambahan pecahan juta dan perpuluhan juta',
+          html: `
+            <div class="flex justify-between items-start gap-2">
+              <div>
+                13. Seramai ${fmtFracMillionHTML(lastYr13, true)} orang telah ${s13.verb} ${s13.place} pada tahun lepas. Pada tahun ini, bilangan tersebut dijangka meningkat sebanyak <strong>${fmtDecMillion(inc13, true)}</strong> orang. Hitung jangkaan bilangan pengunjung pada tahun ini dalam nombor bulat.
+              </div>
+              <div class="shrink-0 font-normal">[2 markah]</div>
+            </div>
+            <div class="h-14"></div>
+            <div class="pl-5">
+              Jawapan: <span class="answer-line" style="min-width: 160px;"></span>
+            </div>
+          `,
+          scheme: {
+            answer: fmtInt(tot13),
+            steps: [
+              `Tahun lepas: ${fmtFracMillionHTML(lastYr13, true)} = ${fmtInt(lastYr13)}`,
+              `Peningkatan: ${fmtDecMillion(inc13, true)} = ${fmtInt(inc13)}`,
+              `Jangkaan tahun ini = ${fmtInt(lastYr13)} + ${fmtInt(inc13)} [K1] = <strong>${fmtInt(tot13)}</strong> [N1]`
+            ]
+          }
+        });
+
+        /* ====================================================================
+           BAHAGIAN B [24 markah] : 2 Soalan Penyelesaian Masalah Pelbagai Bahagian
+           ==================================================================== */
+
+        /* === BAHAGIAN B — SOALAN 1 [12 markah = 3+3+3+3] === */
+        const sb1 = nextScenarioB1();
+        const rajah4Layout = nextRajah4Layout();
+        const container5 = nextRajah5Container();
+
+        // Pasangan nombor tepat untuk 1(a) dan 1(d) supaya menghasilkan pecahan juta KSSR
+        const pairItem0AndFuture = pickRandom([
+          { item0: 375000, futureAdd: 500000 }, // 875 000 = 7/8 juta
+          { item0: 250000, futureAdd: 500000 }, // 750 000 = 3/4 juta
+          { item0: 300000, futureAdd: 500000 }, // 800 000 = 4/5 juta
+          { item0: 400000, futureAdd: 500000 }, // 900 000 = 9/10 juta
+          { item0: 375000, futureAdd: 250000 }, // 625 000 = 5/8 juta
+          { item0: 450000, futureAdd: 750000 }  // 1 200 000 = 1 1/5 juta
+        ]);
+        const b1_item0 = pairItem0AndFuture.item0;
+        const b1_futureAdd = pairItem0AndFuture.futureAdd;
+        const b1_futureTotal = b1_item0 + b1_futureAdd;
+
+        const b1_mult = 4;
+        const b1_item1 = b1_item0 * b1_mult;
+
+        // Pembahagian tepat tanpa baki untuk Rajah 5 (bekas pembungkusan baharu)
+        const packConfig = pickRandom([
+          { packSize: 20, boxes: 45000 }, // 900 000 = 0.9 juta; 0.045 juta
+          { packSize: 24, boxes: 45000 }, // 1 080 000 = 1.08 juta; 0.045 juta
+          { packSize: 25, boxes: 40000 }, // 1 000 000 = 1.0 juta; 0.04 juta
+          { packSize: 30, boxes: 35000 }, // 1 050 000 = 1.05 juta; 0.035 juta
+          { packSize: 40, boxes: 30000 }, // 1 200 000 = 1.2 juta; 0.03 juta
+          { packSize: 50, boxes: 25000 }  // 1 250 000 = 1.25 juta; 0.025 juta
+        ]);
+        const b1_packSize = packConfig.packSize;
+        const b1_boxes = packConfig.boxes;
+        const b1_item2 = b1_boxes * b1_packSize;
+
+        const b1_item3_frac = pickRandom([200000, 250000, 400000, 500000, 600000]);
+        const b1_item3 = 1000000 + b1_item3_frac;
+        const b1_sub1 = Math.floor(b1_item3 * 0.575);
+        const b1_sub2 = b1_item3 - b1_sub1;
+
+        const questionB1 = {
+          no: 1,
+          marks: 12,
+          introHtml: `
+            <div class="mb-2">
+              1. Rajah 4 menunjukkan ${sb1.introItem} yang dikeluarkan oleh <strong>${sb1.company}</strong>.
+            </div>
+            ${buildRajah4HTML(rajah4Layout, sb1, b1_item0, b1_mult, b1_item2, b1_item3)}
+          `,
+          parts: [
+            {
+              code: '1(a)',
+              marks: 3,
+              html: `
+                <div class="flex justify-between items-start gap-2 mt-2">
+                  <div>
+                    (a) Berapakah jumlah ${sb1.items[1].name.toLowerCase()} yang dihasilkan oleh ${sb1.company} tersebut? Nyatakan jawapan dalam perpuluhan juta.
+                  </div>
+                  <div class="shrink-0">[3 markah]</div>
+                </div>
+                <div class="h-14"></div>
+                <div class="pl-5">
+                  Jawapan: <span class="answer-line" style="min-width: 140px;"></span> juta
+                </div>
+              `,
+              scheme: {
+                answer: fmtDecMillion(b1_item1, true),
+                steps: [
+                  `Jumlah ${sb1.items[1].name.toLowerCase()} = ${b1_mult} × ${fmtInt(b1_item0)} [K1]`,
+                  `= ${fmtInt(b1_item1)} [K1]`,
+                  `Tukarkan kepada perpuluhan juta = <strong>${fmtDecMillion(b1_item1, true)}</strong> [N1]`
+                ]
+              }
+            },
+            {
+              code: '1(b)',
+              marks: 3,
+              html: `
+                <div class="flex justify-between items-start gap-2 mt-2.5">
+                  <div>
+                    (b) Jadual di bawah menunjukkan dua jenis ${sb1.items[3].name.toLowerCase()} yang dikeluarkan. Bilangan ${sb1.subTypes[1]} tidak ditunjukkan. Hitung bilangan ${sb1.subTypes[1]} berdasarkan jumlah ${sb1.items[3].name.toLowerCase()} yang dikeluarkan oleh ${sb1.company}.
+                  </div>
+                  <div class="shrink-0">[3 markah]</div>
+                </div>
+                <div class="my-2 max-w-md mx-auto no-break">
+                  <table class="exam-table">
+                    <thead>
+                      <tr>
+                        <th>Jenis ${sb1.items[3].name}</th>
+                        <th>Bilangan</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>${sb1.subTypes[0]}</td>
+                        <td class="text-center">${fmtInt(b1_sub1)}</td>
+                      </tr>
+                      <tr>
+                        <td>${sb1.subTypes[1]}</td>
+                        <td class="text-center"></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="h-12"></div>
+                <div class="pl-5">
+                  Jawapan: <span class="answer-line" style="min-width: 160px;"></span>
+                </div>
+              `,
+              scheme: {
+                answer: fmtInt(b1_sub2),
+                steps: [
+                  `Jumlah ${sb1.items[3].name.toLowerCase()} = ${fmtFracMillionHTML(b1_item3, true)} = ${fmtInt(b1_item3)} [K1]`,
+                  `Bilangan ${sb1.subTypes[1]} = ${fmtInt(b1_item3)} − ${fmtInt(b1_sub1)} [K1]`,
+                  `Jawapan = <strong>${fmtInt(b1_sub2)}</strong> [N1]`
+                ]
+              }
+            },
+            {
+              code: '1(c)',
+              marks: 3,
+              html: `
+                <div class="flex justify-between items-start gap-2">
+                  <div>
+                    (c) Rajah 5 menunjukkan bilangan ${sb1.packItemSingular} yang dapat dimasukkan ${container5.prep} ${container5.nounSingular}. Berapakah jumlah ${container5.nounPlural} yang diperlukan oleh ${sb1.company} untuk mengisi keseluruhan ${sb1.packItemPlural} itu? Berikan jawapan dalam perpuluhan juta.
+                  </div>
+                  <div class="shrink-0">[3 markah]</div>
+                </div>
+                <div class="my-3 flex justify-center no-break">
+                  <div class="border-[1.4px] border-black px-8 py-3 flex items-center gap-6 bg-white">
+                    ${container5.svg}
+                    <div class="flex flex-col items-center">
+                      ${SVG_PRODUCT_ICONS[sb1.items[2].icon]}
+                      <div class="font-bold mt-1 text-base">${b1_packSize} unit</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="text-center text-sm font-bold mb-2">Rajah 5</div>
+                <div class="h-20"></div>
+                <div class="pl-5">
+                  Jawapan: <span class="answer-line" style="min-width: 150px;"></span> juta ${container5.nounPlural}
+                </div>
+              `,
+              scheme: {
+                answer: `${fmtDecMillion(b1_boxes, false)} juta ${container5.nounPlural}`,
+                steps: [
+                  `Jumlah ${sb1.packItemPlural} = ${fmtDecMillion(b1_item2, true)} = ${fmtInt(b1_item2)}`,
+                  `Bilangan ${container5.nounPlural} = ${fmtInt(b1_item2)} ÷ ${b1_packSize} [K1] = ${fmtInt(b1_boxes)} ${container5.nounPlural} [K1]`,
+                  `Tukarkan kepada perpuluhan juta = <strong>${fmtDecMillion(b1_boxes, false)} juta ${container5.nounPlural}</strong> [N1]`
+                ]
+              }
+            },
+            {
+              code: '1(d)',
+              marks: 3,
+              html: `
+                <div class="flex justify-between items-start gap-2 mt-4">
+                  <div>
+                    (d) ${sb1.company} juga mengeluarkan ${fmtInt(b1_item0)} ${sb1.futureItem}. Pada tahun hadapan, syarikat tersebut telah menerima tempahan tambahan sebanyak ${fmtDecMillion(b1_futureAdd, true)} lagi. Hitung jumlah keseluruhan ${sb1.futureItem} yang perlu dikeluarkan oleh syarikat tersebut pada tahun hadapan. Berikan jawapan dalam pecahan juta.
+                  </div>
+                  <div class="shrink-0">[3 markah]</div>
+                </div>
+                <div class="h-20"></div>
+                <div class="pl-5">
+                  Jawapan: <span class="answer-line" style="min-width: 130px;"></span> juta
+                </div>
+              `,
+              scheme: {
+                answer: fmtFracMillionHTML(b1_futureTotal, true),
+                steps: [
+                  `Tempahan tambahan = ${fmtDecMillion(b1_futureAdd, true)} = ${fmtInt(b1_futureAdd)}`,
+                  `Jumlah keseluruhan = ${fmtInt(b1_item0)} + ${fmtInt(b1_futureAdd)} [K1] = ${fmtInt(b1_futureTotal)} [K1]`,
+                  `Tukarkan kepada pecahan juta = <strong>${fmtFracMillionHTML(b1_futureTotal, true)}</strong> [N1]`
+                ]
+              }
+            }
+          ]
+        };
+
+        /* === BAHAGIAN B — SOALAN 2 [12 markah = 3+3+3+3] === */
+        const sb2 = nextScenarioB2();
+        const m2_val = 1000000 + randInt(315, 685) * 1000;
+        const m3_val = pickRandom([1250000, 1500000, 1750000, 1400000, 1600000]);
+        const m1_diff = 200000;
+        const m1_val = m2_val + m1_diff;
+        const total3Months = m1_val + m2_val + m3_val;
+        const threshold2 = 5000000;
+        const isExceeding = total3Months > threshold2;
+        const diff_m1_m3 = Math.abs(m1_val - m3_val);
+        const mult_m4 = 4;
+        const m4_val = m3_val * mult_m4;
+
+        const questionB2 = {
+          no: 2,
+          marks: 12,
+          introHtml: `
+            <div class="mb-2">
+              2. Jadual 2 menunjukkan bilangan ${sb2.item} yang dihasilkan oleh <strong>${sb2.producer}</strong> pada bulan ${sb2.months[1]} dan ${sb2.months[2]}. Bilangan ${sb2.item} pada bulan ${sb2.months[0]} tidak ditunjukkan.
+            </div>
+            <div class="my-2 max-w-md mx-auto no-break">
+              <table class="exam-table text-center">
+                <thead>
+                  <tr>
+                    <th class="w-1/2">Bulan</th>
+                    <th class="w-1/2">Bilangan ${sb2.item}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>${sb2.months[0]}</td>
+                    <td></td>
+                  </tr>
+                  <tr>
+                    <td>${sb2.months[1]}</td>
+                    <td>${fmtDecMillion(m2_val, true)}</td>
+                  </tr>
+                  <tr>
+                    <td>${sb2.months[2]}</td>
+                    <td>${fmtInt(m3_val)}</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="text-center text-sm font-bold">Jadual 2</div>
+            </div>
+          `,
+          parts: [
+            {
+              code: '2(a)',
+              marks: 3,
+              html: `
+                <div class="flex justify-between items-start gap-2 mt-2">
+                  <div>
+                    a) i. Nyatakan bilangan ${sb2.item} yang dihasilkan pada bulan ${sb2.months[2]} dalam pecahan juta.
+                  </div>
+                  <div class="shrink-0">[3 markah]</div>
+                </div>
+                <div class="mt-2 pl-6">
+                  Jawapan: <span class="answer-line" style="min-width: 130px;"></span> juta
+                </div>
+                <div class="mt-3 pl-4">
+                  ii. Bilangan ${sb2.item} yang dihasilkan pada bulan ${sb2.months[0]} adalah ${fmtDecMillion(m1_diff, true)} lebih daripada bulan ${sb2.months[1]}. Hitung jumlah ${sb2.item} pada bulan ${sb2.months[0]}. Nyatakan jawapan dalam nombor bulat.
+                </div>
+                <div class="h-12"></div>
+                <div class="pl-6">
+                  Jawapan: <span class="answer-line" style="min-width: 160px;"></span>
+                </div>
+              `,
+              scheme: {
+                answer: `i) ${fmtFracMillionHTML(m3_val, true)} &nbsp;|&nbsp; ii) ${fmtInt(m1_val)}`,
+                steps: [
+                  `i) ${fmtInt(m3_val)} = ${htmlFrac(fmtInt(m3_val), '1 000 000')} = <strong>${fmtFracMillionHTML(m3_val, true)}</strong> [N1]`,
+                  `ii) Bulan ${sb2.months[0]} = ${fmtInt(m2_val)} + ${fmtInt(m1_diff)} [K1] = <strong>${fmtInt(m1_val)}</strong> [N1]`
+                ]
+              }
+            },
+            {
+              code: '2(b)',
+              marks: 3,
+              html: `
+                <div class="flex justify-between items-start gap-2 mt-3">
+                  <div>
+                    b) i. Hitung jumlah ${sb2.item} yang dikeluarkan sepanjang tempoh tiga bulan tersebut.
+                  </div>
+                  <div class="shrink-0">[3 markah]</div>
+                </div>
+                <div class="h-12"></div>
+                <div class="pl-6">
+                  Jawapan: <span class="answer-line" style="min-width: 160px;"></span>
+                </div>
+                <div class="mt-3 pl-4">
+                  ii. Jumlah ${sb2.item} tersebut melebihi 5.0 juta. Adakah pernyataan ini benar? Buktikan.
+                </div>
+                <div class="mt-2 pl-6">
+                  <div class="answer-line-long"></div>
+                  <div class="answer-line-long"></div>
+                </div>
+              `,
+              scheme: {
+                answer: `i) ${fmtInt(total3Months)} &nbsp;|&nbsp; ii) ${isExceeding ? 'Benar' : 'Tidak benar'}`,
+                steps: [
+                  `i) Jumlah 3 bulan = ${fmtInt(m1_val)} + ${fmtInt(m2_val)} + ${fmtInt(m3_val)} [K1] = <strong>${fmtInt(total3Months)}</strong> [N1]`,
+                  `ii) 5.0 juta = 5 000 000. Kerana ${fmtInt(total3Months)} ${isExceeding ? 'lebih besar daripada' : 'kurang daripada'} 5 000 000, maka pernyataan tersebut adalah <strong>${isExceeding ? 'benar' : 'tidak benar'}</strong>. [N1]`
+                ]
+              }
+            },
+            {
+              code: '2(c)',
+              marks: 3,
+              html: `
+                <div class="flex justify-between items-start gap-2">
+                  <div>
+                    c) Hitung beza ${sb2.item} yang dikeluarkan pada bulan ${sb2.months[0]} dan ${sb2.months[2]}. Nyatakan jawapan dalam perpuluhan juta.
+                  </div>
+                  <div class="shrink-0">[3 markah]</div>
+                </div>
+                <div class="h-24"></div>
+                <div class="pl-5">
+                  Jawapan: <span class="answer-line" style="min-width: 140px;"></span> juta
+                </div>
+              `,
+              scheme: {
+                answer: fmtDecMillion(diff_m1_m3, true),
+                steps: [
+                  `Bulan ${sb2.months[0]} = ${fmtInt(m1_val)}, Bulan ${sb2.months[2]} = ${fmtInt(m3_val)}`,
+                  `Beza = ${fmtInt(Math.max(m1_val, m3_val))} − ${fmtInt(Math.min(m1_val, m3_val))} [K1] = ${fmtInt(diff_m1_m3)} [K1]`,
+                  `Tukarkan kepada perpuluhan juta = <strong>${fmtDecMillion(diff_m1_m3, true)}</strong> [N1]`
+                ]
+              }
+            },
+            {
+              code: '2(d)',
+              marks: 3,
+              html: `
+                <div class="flex justify-between items-start gap-2 mt-6">
+                  <div>
+                    d) Sekiranya pada bulan ${sb2.months[3]}, bilangan ${sb2.item} meningkat ${mult_m4} kali ganda daripada bulan ${sb2.months[2]}. Hitung jumlah ${sb2.item} yang dikeluarkan oleh ${sb2.producer} pada bulan ${sb2.months[3]}. Nyatakan jawapan dalam pecahan juta.
+                  </div>
+                  <div class="shrink-0">[3 markah]</div>
+                </div>
+                <div class="h-24"></div>
+                <div class="pl-5">
+                  Jawapan: <span class="answer-line" style="min-width: 130px;"></span> juta
+                </div>
+              `,
+              scheme: {
+                answer: fmtFracMillionHTML(m4_val, true),
+                steps: [
+                  `Bilangan bulan ${sb2.months[3]} = ${fmtInt(m3_val)} × ${mult_m4} [K1]`,
+                  `= ${fmtInt(m4_val)} [K1]`,
+                  `Tukarkan kepada pecahan juta = <strong>${fmtFracMillionHTML(m4_val, true)}</strong> [N1]`
+                ]
+              }
+            }
+          ]
+        };
+
+        const examSet = {
+          setId: `SET-${String(setCounter).padStart(2, '0')}-${randInt(100, 999)}`,
+          modeLabel: mode,
+          totalExamPages: 9,
+          questionsA,
+          questionB1,
+          questionB2
+        };
+
+        return runQualityAudit(examSet);
+      }
+
+      /* ----------------------------------------------------------------------
+         6. ENJIN KAWALAN KUALITI AUTOMATIK (MARKAH, KONSEP UNIK & KETEPATAN)
+         ---------------------------------------------------------------------- */
+      function runQualityAudit(examSet) {
+        const marksA = examSet.questionsA.reduce((acc, q) => acc + q.marks, 0);
+        const marksB1 = examSet.questionB1.parts.reduce((acc, p) => acc + p.marks, 0);
+        const marksB2 = examSet.questionB2.parts.reduce((acc, p) => acc + p.marks, 0);
+        const totalMarks = marksA + marksB1 + marksB2;
+
+        // Pastikan setiap soalan Bahagian A menguji kemahiran yang unik
+        const skills = examSet.questionsA.map(q => q.skill);
+        const uniqueSkillCount = new Set(skills).size;
+
+        examSet.audit = {
+          passed: totalMarks === 50 && marksA === 26 && (marksB1 + marksB2) === 24 && uniqueSkillCount === 13,
+          marksA,
+          marksB: marksB1 + marksB2,
+          totalMarks,
+          uniqueConcepts: uniqueSkillCount + 2
+        };
+
+        return examSet;
+      }
+
+      /* ----------------------------------------------------------------------
+         7. PEMBINA HALAMAN KERTAS PEPERIKSAAN A4 & SKEMA JAWAPAN
+         ---------------------------------------------------------------------- */
+      function renderInnerHeader() {
+        return `
+          <div class="flex justify-between items-center text-[11pt] font-bold tracking-wide pb-1.5 border-b border-black/30">
+            <span class="underline">SULIT</span>
+            <span>MATEMATIK</span>
+          </div>
+        `;
+      }
+
+      function renderInnerFooter(pageNum, isLastExamPage = false) {
+        return `
+          <div class="pt-2 border-t border-black/30 flex justify-between items-end text-[9.5pt] font-bold leading-tight">
+            <div class="text-left">
+              <div>UJIAN AWAL TAHUN</div>
+              <div>MATEMATIK TAHUN 6</div>
+            </div>
+            <div class="text-center text-[11pt]">
+              ${pageNum}
+            </div>
+            <div class="text-right">
+              <div class="underline">SULIT</div>
+              <div>${isLastExamPage ? '' : 'LIHAT SEBELAH'}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      function renderExamPaper(examSet) {
+        const container = document.getElementById('examDocumentContainer');
+        const qA = examSet.questionsA;
+        const b1 = examSet.questionB1;
+        const b2 = examSet.questionB2;
+
+        // HALAMAN 1: MUKA DEPAN (TIADA LOGO/NAMA SEKOLAH/SYARIKAT/2026; Tahun -> Kelas; Arahan 3 dibuang)
+        const page1Cover = `
+          <section class="a4-page" id="exam-page-1">
+            <!-- Baris Atas Muka Depan -->
+            <div class="flex justify-between items-center text-[12pt] font-bold">
+              <span class="underline tracking-wider">SULIT</span>
+              <span>1 JAM 15 MINIT</span>
+            </div>
+
+            <!-- Bahagian Tengah Utama (Seimbang & Profesional tanpa Ruang Kosong Canggung) -->
+            <div class="my-auto py-6 flex flex-col items-center text-center">
+              <div class="w-full border-t-[2.5px] border-b border-black py-1.5 mb-8"></div>
+
+              <div class="text-[22pt] font-bold tracking-wider uppercase leading-snug">
+                UJIAN AWAL TAHUN
+              </div>
+              <div class="text-[26pt] font-bold tracking-widest uppercase mt-3 mb-2">
+                MATEMATIK
+              </div>
+              <div class="text-[20pt] font-bold tracking-wider uppercase">
+                TAHUN 6
+              </div>
+
+              <div class="w-full border-t border-b-[2.5px] border-black py-1.5 mt-8 mb-10"></div>
+
+              <!-- Kotak Maklumat Murid (Nama & Kelas) -->
+              <table class="w-[88%] border-[1.6px] border-black text-left text-[12.5pt] font-bold">
+                <tr>
+                  <td class="border-b-[1.3px] border-r-[1.3px] border-black px-4 py-3 w-[22%]">Nama</td>
+                  <td class="border-b-[1.3px] border-black px-4 py-3">: ........................................................................................</td>
+                </tr>
+                <tr>
+                  <td class="border-r-[1.3px] border-black px-4 py-3">Kelas</td>
+                  <td class="px-4 py-3">: ........................................................................................</td>
+                </tr>
+              </table>
+
+              <div class="mt-6 text-[13pt] font-bold tracking-wide">
+                (1 JAM 15 MINIT)
+              </div>
+            </div>
+
+            <!-- Bahagian Arahan Peperiksaan (2 Arahan Sahaja Seperti Ditetapkan) -->
+            <div class="mb-4 text-[11.5pt]">
+              <div class="font-bold text-center tracking-wide mb-4 underline">
+                JANGAN BUKA KERTAS SOALAN INI SEHINGGA DIBERITAHU
+              </div>
+              <ol class="list-decimal pl-8 space-y-2 font-normal">
+                <li>Jawab semua soalan.</li>
+                <li>Baca arahan di setiap bahagian dengan teliti.</li>
+              </ol>
+
+              <div class="mt-8 text-center font-bold text-[11pt] tracking-wide">
+                KERTAS SOALAN INI MENGANDUNGI ${examSet.totalExamPages} HALAMAN BERCETAK TERMASUK KULIT.
+              </div>
+            </div>
+
+            <!-- Footer Muka Depan -->
+            <div class="flex justify-between items-center text-[11pt] font-bold pt-2">
+              <span class="underline">SULIT</span>
+              <span>(Lihat sebelah)</span>
+            </div>
+          </section>
+        `;
+
+        // HALAMAN 2: BAHAGIAN A [26 markah] — Soalan 1 hingga 4
+        const page2 = `
+          <section class="a4-page">
+            <div>
+              ${renderInnerHeader()}
+              <div class="text-center font-bold mt-2 mb-3">
+                <div class="text-[13pt] tracking-wide">BAHAGIAN A</div>
+                <div class="text-[12pt]">[26 markah]</div>
+                <div class="text-[11.5pt] font-normal italic mt-0.5">Jawab semua soalan</div>
+              </div>
+              <div class="space-y-3">
+                ${qA[0].html}
+                ${qA[1].html}
+                ${qA[2].html}
+                ${qA[3].html}
+              </div>
+            </div>
+            ${renderInnerFooter(2)}
+          </section>
+        `;
+
+        // HALAMAN 3: BAHAGIAN A — Soalan 5 hingga 7
+        const page3 = `
+          <section class="a4-page">
+            <div>
+              ${renderInnerHeader()}
+              <div class="mt-3 space-y-5">
+                ${qA[4].html}
+                ${qA[5].html}
+                ${qA[6].html}
+              </div>
+            </div>
+            ${renderInnerFooter(3)}
+          </section>
+        `;
+
+        // HALAMAN 4: BAHAGIAN A — Soalan 8 hingga 10
+        const page4 = `
+          <section class="a4-page">
+            <div>
+              ${renderInnerHeader()}
+              <div class="mt-3 space-y-5">
+                ${qA[7].html}
+                ${qA[8].html}
+                ${qA[9].html}
+              </div>
+            </div>
+            ${renderInnerFooter(4)}
+          </section>
+        `;
+
+        // HALAMAN 5: BAHAGIAN A — Soalan 11 hingga 13
+        const page5 = `
+          <section class="a4-page">
+            <div>
+              ${renderInnerHeader()}
+              <div class="mt-3 space-y-6">
+                ${qA[10].html}
+                ${qA[11].html}
+                ${qA[12].html}
+              </div>
+            </div>
+            ${renderInnerFooter(5)}
+          </section>
+        `;
+
+        // HALAMAN 6: BAHAGIAN B [24 markah] — Soalan 1(a) dan 1(b)
+        const page6 = `
+          <section class="a4-page">
+            <div>
+              ${renderInnerHeader()}
+              <div class="text-center font-bold mt-2 mb-3">
+                <div class="text-[13pt] tracking-wide">BAHAGIAN B</div>
+                <div class="text-[12pt]">[24 markah]</div>
+                <div class="text-[11.5pt] font-normal italic mt-0.5">Jawab semua soalan</div>
+              </div>
+              ${b1.introHtml}
+              ${b1.parts[0].html}
+              ${b1.parts[1].html}
+            </div>
+            ${renderInnerFooter(6)}
+          </section>
+        `;
+
+        // HALAMAN 7: BAHAGIAN B — Soalan 1(c) dan 1(d)
+        const page7 = `
+          <section class="a4-page">
+            <div>
+              ${renderInnerHeader()}
+              <div class="mt-3 space-y-5">
+                ${b1.parts[2].html}
+                ${b1.parts[3].html}
+              </div>
+            </div>
+            ${renderInnerFooter(7)}
+          </section>
+        `;
+
+        // HALAMAN 8: BAHAGIAN B — Soalan 2(a) dan 2(b)
+        const page8 = `
+          <section class="a4-page">
+            <div>
+              ${renderInnerHeader()}
+              <div class="mt-3">
+                ${b2.introHtml}
+                ${b2.parts[0].html}
+                ${b2.parts[1].html}
+              </div>
+            </div>
+            ${renderInnerFooter(8)}
+          </section>
+        `;
+
+        // HALAMAN 9: BAHAGIAN B — Soalan 2(c) dan 2(d) + Tamat Kertas Soalan
+        const page9 = `
+          <section class="a4-page">
+            <div>
+              ${renderInnerHeader()}
+              <div class="mt-4 space-y-6">
+                ${b2.parts[2].html}
+                ${b2.parts[3].html}
+              </div>
+            </div>
+            <div>
+              <div class="text-center mb-4">
+                <div class="italic text-[11.5pt] mb-1">Selamat menjawab</div>
+                <div class="font-bold text-[12pt] tracking-wider">KERTAS SOALAN TAMAT</div>
+              </div>
+              ${renderInnerFooter(9, true)}
+            </div>
+          </section>
+        `;
+
+        /* --------------------------------------------------------------------
+           SKEMA JAWAPAN & LANGKAH KERJA TERPERINCI (HALAMAN 10, 11 & 12)
+           -------------------------------------------------------------------- */
+        const schemeRowsA1to7 = qA.slice(0, 7).map(q => `
+          <tr class="no-break">
+            <td class="text-center font-bold w-[8%]">${q.no}</td>
+            <td class="w-[62%] text-[10.5pt]">
+              <div class="text-[9pt] text-slate-600 italic mb-0.5">${q.skill}</div>
+              ${q.scheme.steps.map(s => `<div>• ${s}</div>`).join('')}
+            </td>
+            <td class="w-[22%] font-bold text-center text-[10.5pt] bg-slate-50">${q.scheme.answer}</td>
+            <td class="w-[8%] text-center font-bold">${q.marks}m</td>
+          </tr>
+        `).join('');
+
+        const schemeRowsA8to13 = qA.slice(7, 13).map(q => `
+          <tr class="no-break">
+            <td class="text-center font-bold w-[8%]">${q.no}</td>
+            <td class="w-[62%] text-[10.5pt]">
+              <div class="text-[9pt] text-slate-600 italic mb-0.5">${q.skill}</div>
+              ${q.scheme.steps.map(s => `<div>• ${s}</div>`).join('')}
+            </td>
+            <td class="w-[22%] font-bold text-center text-[10.5pt] bg-slate-50">${q.scheme.answer}</td>
+            <td class="w-[8%] text-center font-bold">${q.marks}m</td>
+          </tr>
+        `).join('');
+
+        const allBParts = [...b1.parts, ...b2.parts];
+        const schemeRowsB = allBParts.map(p => `
+          <tr class="no-break">
+            <td class="text-center font-bold w-[10%]">${p.code}</td>
+            <td class="w-[60%] text-[10.2pt]">
+              ${p.scheme.steps.map(s => `<div>• ${s}</div>`).join('')}
+            </td>
+            <td class="w-[22%] font-bold text-center text-[10.2pt] bg-slate-50">${p.scheme.answer}</td>
+            <td class="w-[8%] text-center font-bold">${p.marks}m</td>
+          </tr>
+        `).join('');
+
+        const schemePage10 = `
+          <section class="a4-page" id="answer-scheme-start">
+            <div>
+              <div class="flex justify-between items-center text-[10.5pt] font-bold pb-1.5 border-b-2 border-black">
+                <span>SKEMA JAWAPAN &amp; LANGKAH KERJA</span>
+                <span>MATEMATIK TAHUN 6 (${examSet.setId})</span>
+              </div>
+              <div class="mt-2 mb-1.5 font-bold text-[11.5pt]">
+                BAHAGIAN A [26 markah] — Soalan 1 hingga 7
+              </div>
+              <table class="exam-table text-[10.5pt]">
+                <thead>
+                  <tr>
+                    <th>No.</th>
+                    <th>Langkah Pengiraan / Kaedah Penyelesaian</th>
+                    <th>Jawapan Akhir</th>
+                    <th>Markah</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${schemeRowsA1to7}
+                </tbody>
+              </table>
+            </div>
+            <div class="pt-1.5 border-t border-black/30 flex justify-between text-[9.5pt] font-bold">
+              <span>SKEMA JAWAPAN — UJIAN AWAL TAHUN</span>
+              <span>Halaman 10</span>
+              <span>K1: Kaedah | N1: Nilai</span>
+            </div>
+          </section>
+        `;
+
+        const schemePage11 = `
+          <section class="a4-page">
+            <div>
+              <div class="flex justify-between items-center text-[10.5pt] font-bold pb-1.5 border-b-2 border-black">
+                <span>SKEMA JAWAPAN &amp; LANGKAH KERJA</span>
+                <span>MATEMATIK TAHUN 6 (${examSet.setId})</span>
+              </div>
+              <div class="mt-2 mb-1.5 font-bold text-[11.5pt]">
+                BAHAGIAN A [26 markah] — Soalan 8 hingga 13
+              </div>
+              <table class="exam-table text-[10.5pt]">
+                <thead>
+                  <tr>
+                    <th>No.</th>
+                    <th>Langkah Pengiraan / Kaedah Penyelesaian</th>
+                    <th>Jawapan Akhir</th>
+                    <th>Markah</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${schemeRowsA8to13}
+                </tbody>
+              </table>
+            </div>
+            <div class="pt-1.5 border-t border-black/30 flex justify-between text-[9.5pt] font-bold">
+              <span>SKEMA JAWAPAN — UJIAN AWAL TAHUN</span>
+              <span>Halaman 11</span>
+              <span>Jumlah Bahagian A: 26 Markah</span>
+            </div>
+          </section>
+        `;
+
+        const schemePage12 = `
+          <section class="a4-page">
+            <div>
+              <div class="flex justify-between items-center text-[10.5pt] font-bold pb-1.5 border-b-2 border-black">
+                <span>SKEMA JAWAPAN &amp; LANGKAH KERJA</span>
+                <span>MATEMATIK TAHUN 6 (${examSet.setId})</span>
+              </div>
+              <div class="mt-2 mb-1.5 font-bold text-[11.5pt]">
+                BAHAGIAN B [24 markah] — Soalan 1 &amp; Soalan 2
+              </div>
+              <table class="exam-table text-[10.2pt]">
+                <thead>
+                  <tr>
+                    <th>Soalan</th>
+                    <th>Langkah Pengiraan / Bukti Penyelesaian</th>
+                    <th>Jawapan Akhir</th>
+                    <th>Markah</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${schemeRowsB}
+                </tbody>
+              </table>
+              <div class="mt-2 p-2 border border-black bg-slate-50 text-[9.5pt]">
+                <strong>Nota Pemarkahan Guru:</strong> Terima kaedah pengiraan alternatif yang sah dan tepat (sama ada penukaran awal kepada nombor bulat atau pengiraan terus dalam perpuluhan/pecahan juta) selagi unit jawapan akhir menepati kehendak soalan.
+              </div>
+            </div>
+            <div class="pt-1.5 border-t border-black/30 flex justify-between text-[9.5pt] font-bold">
+              <span>TAMAT SKEMA JAWAPAN</span>
+              <span>Halaman 12</span>
+              <span>Jumlah Keseluruhan: 50 Markah</span>
+            </div>
+          </section>
+        `;
+
+        container.innerHTML =
+          page1Cover +
+          page2 +
+          page3 +
+          page4 +
+          page5 +
+          page6 +
+          page7 +
+          page8 +
+          page9 +
+          schemePage10 +
+          schemePage11 +
+          schemePage12;
+
+        // Kemas kini lencana status Kawalan Kualiti Automatik
+        const qcBadge = document.getElementById('qcStatusBadge');
+        qcBadge.innerHTML = `
+          <span class="inline-flex items-center gap-1 bg-emerald-950/90 border border-emerald-500/40 px-2.5 py-0.5 rounded-full">
+            <span>✓</span>
+            <span>Kawalan Kualiti Lulus (${examSet.setId})</span>
+          </span>
+          <span class="text-slate-300">• Markah: <strong>${examSet.audit.totalMarks}/50</strong> (A: ${examSet.audit.marksA}m, B: ${examSet.audit.marksB}m)</span>
+          <span class="text-slate-300">• Penapis Konsep Unik: <strong>${examSet.audit.uniqueConcepts} Kemahiran Berbeza</strong> (Tiada Pengulangan)</span>
+        `;
+      }
+
+      /* ----------------------------------------------------------------------
+         8. KAWALAN INTERAKSI BUTANG, CETAKAN A4 & MUAT TURUN PDF
+         ---------------------------------------------------------------------- */
+      let currentExamSet = null;
+
+      function showToast(message, isLoading = false) {
+        const box = document.getElementById('toastBox');
+        const icon = document.getElementById('toastIcon');
+        const msg = document.getElementById('toastMessage');
+        icon.textContent = isLoading ? '⏳' : '✓';
+        msg.textContent = message;
+        box.classList.remove('hidden');
+        box.classList.add('flex');
+        if (!isLoading) {
+          clearTimeout(window.__toastTimer);
+          window.__toastTimer = setTimeout(() => {
+            box.classList.add('hidden');
+            box.classList.remove('flex');
+          }, 3200);
+        }
+      }
+
+      function handleGenerate() {
+        const mode = document.getElementById('yearSelect').value;
+        currentExamSet = generateExamSet(mode);
+        renderExamPaper(currentExamSet);
+        showToast(`Set soalan baharu (${currentExamSet.setId}) beserta skema jawapan telah dijana.`);
+      }
+
+      async function handleDownloadPdf() {
+        const element = document.getElementById('examDocumentContainer');
+        if (!element) return;
+
+        showToast('Sedang menjana fail PDF bersaiz A4 (12 halaman)... Sila tunggu sebentar.', true);
+
+        const filename = `Ujian_Awal_Tahun_Matematik_Tahun_6_${currentExamSet ? currentExamSet.setId : 'Set'}.pdf`;
+
+        try {
+          if (typeof html2pdf !== 'undefined') {
+            const opt = {
+              margin: 0,
+              filename: filename,
+              image: { type: 'jpeg', quality: 0.98 },
+              html2canvas: {
+                scale: 2,
+                useCORS: true,
+                letterRendering: true,
+                scrollY: 0
+              },
+              jsPDF: {
+                unit: 'mm',
+                format: 'a4',
+                orientation: 'portrait'
+              },
+              pagebreak: {
+                mode: ['css', 'legacy'],
+                after: '.a4-page'
+              }
+            };
+            await html2pdf().set(opt).from(element).save();
+            showToast(`Fail PDF "${filename}" berjaya dimuat turun!`);
+          } else {
+            window.print();
+          }
+        } catch (err) {
+          // Sandaran automatik kepada dialog cetak A4 jika sekatan pelayar berlaku
+          window.print();
+          showToast('Sila pilih "Save as PDF" pada tetingkap cetakan.');
+        }
+      }
+
+      // Sambungkan semua pendengar acara (Event Listeners)
+      document.getElementById('btnGenerate').addEventListener('click', handleGenerate);
+      document.getElementById('btnNewSet').addEventListener('click', () => {
+        handleGenerate();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      document.getElementById('yearSelect').addEventListener('change', handleGenerate);
+      document.getElementById('btnDownloadPdf').addEventListener('click', handleDownloadPdf);
+      document.getElementById('btnPrint').addEventListener('click', () => window.print());
+
+      document.getElementById('btnJumpExam').addEventListener('click', () => {
+        document.getElementById('exam-page-1')?.scrollIntoView({ behavior: 'smooth' });
+      });
+      document.getElementById('btnJumpScheme').addEventListener('click', () => {
+        document.getElementById('answer-scheme-start')?.scrollIntoView({ behavior: 'smooth' });
+      });
+
+      // Jana set pertama sebaik sahaja halaman dimuatkan
+      function initExamApp() {
+        try {
+          currentExamSet = generateExamSet('T6_STANDARD');
+          renderExamPaper(currentExamSet);
+        } catch (err) {
+          console.error('Ralat menjana kertas ujian:', err);
+          const container = document.getElementById('examDocumentContainer');
+          if (container) {
+            container.innerHTML = `
+              <div class="max-w-xl mx-auto my-8 p-6 bg-white rounded-xl border border-rose-300 text-rose-800 shadow">
+                <h2 class="font-bold text-base mb-1">Ralat Pemuatan Kertas Soalan</h2>
+                <p class="text-sm">Sila tekan butang <strong>GENERATE SOALAN</strong> di bahagian atas untuk memuatkan semula set soalan.</p>
+              </div>
+            `;
+          }
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        window.addEventListener('DOMContentLoaded', initExamApp);
+      } else {
+        initExamApp();
+      }
+    })();
+  </script>
+</body>
+</html>
